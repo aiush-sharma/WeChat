@@ -1,33 +1,85 @@
-import { User } from "../models/user.model";
+import { User } from "../models/user.model.js";
 import bcrypt from "bcryptjs";
+import { generateToken, serializeUser } from "../lib/utils.js";
+
 export const signup = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    if (password < 6)
+    const { fullName, name, email, password } = req.body ?? {};
+    const userName =
+      typeof fullName === "string"
+        ? fullName.trim()
+        : typeof name === "string"
+          ? name.trim()
+          : "";
+    if (!userName || typeof email !== "string" || typeof password !== "string")
+      return res
+        .status(400)
+        .json({ message: "Name, email, and password are required" });
+
+    if (password.length < 6)
       return res
         .status(400)
         .json({ message: "the password cannot be less than 6 characters" });
 
-    const user = await User.findOne(email);
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (user) return res.status(400).json({ message: "email already exists " });
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = new User({
-      name,
-      email,
+      name: userName,
+      email: normalizedEmail,
       password: hashedPassword,
     });
-    if (newUser) {
-      //generate jwt token
-    } else return res.status(400)({ message: "Invalid user data" });
-  } catch (error) {}
+    await newUser.save();
+    generateToken(newUser._id, res);
+    return res.status(201).json(serializeUser(newUser));
+  } catch (error) {
+    console.error("Signup error:", error);
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Email already exists" });
+    }
+    return res.status(500).json({ message: "Unable to create account" });
+  }
 };
 
-export const login = (req, res) => {
-  res.send("this is login");
+export const login = async (req, res) => {
+  try {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+    if (!isPasswordCorrect) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+
+    generateToken(user._id, res);
+
+    res.status(200).json(serializeUser(user));
+  } catch (error) {
+    console.log("Error in login controller", error.message);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
 };
 export const logout = (req, res) => {
-  res.send("this is login");
+  try {
+    res.clearCookie("jwt", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
+    });
+    res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    console.log("Error in logout controller", error.message);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
 };

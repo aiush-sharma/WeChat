@@ -1,12 +1,35 @@
+import { createServer } from "node:http";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
 import authRoutes from "./routes/auth.route.js";
+import messageRoutes from "./routes/message.route.js";
 import dotenv from "dotenv";
 import { connectDB } from "./lib/db.js";
+import { initializeSocket } from "./lib/socket.js";
+
 dotenv.config();
 const app = express();
-const PORT = process.env.PORT;
+const server = createServer(app);
+const PORT = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+app.use(cors({ origin: CLIENT_URL, credentials: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(cookieParser());
 app.use("/api/auth", authRoutes);
-app.listen(PORT, () => {
-  connectDB();
-  console.log(` the server is running in PORT ${PORT}`);
+app.use("/api/messages", messageRoutes);
+
+initializeSocket(server);
+
+const startServer = async () => {
+  await connectDB();
+  server.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exitCode = 1;
 });

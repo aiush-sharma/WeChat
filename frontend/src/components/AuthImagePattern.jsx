@@ -1,5 +1,5 @@
 const previewPhoto =
-  "https://pixabay.com/images/download/jackmac34-buddhism-982404_1920.jpg";
+  "https://images.unsplash.com/photo-1550642249-6e5605421172?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
 const AuthImagePattern = ({ title, subtitle }) => {
   return (

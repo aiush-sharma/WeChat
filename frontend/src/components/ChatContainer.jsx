@@ -13,8 +13,12 @@ const ChatContainer = () => {
     getMessages,
     isMessagesLoading,
     selectedUser,
+    relationship,
+    isOtherUserTyping,
     subscribeToMessages,
     unsubscribeFromMessages,
+    respondToRequest,
+    requests,
   } = useChatStore();
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
@@ -81,11 +85,106 @@ const ChatContainer = () => {
               )}
               {message.text && <p>{message.text}</p>}
             </div>
+            {message.senderId === authUser._id && (
+              <span
+                className="chat-footer text-xs opacity-60"
+                aria-label={message.deliveredAt ? "Delivered" : "Sent"}
+              >
+                {message.deliveredAt ? "✓✓" : "✓"}
+              </span>
+            )}
           </div>
         ))}
+        {isOtherUserTyping && (
+          <div className="text-sm text-base-content/60" aria-live="polite">
+            {selectedUser.fullName} is typing…
+          </div>
+        )}
+        {relationship.status !== "accepted" && (
+          <div className="h-full min-h-40 flex flex-col items-center justify-center gap-3 text-center">
+            {relationship.status === "new" && (
+              <>
+                <p className="text-base-content/70">
+                  Send a message request to start this conversation.
+                </p>
+                <MessageInput />
+              </>
+            )}
+            {relationship.status === "pending" &&
+              relationship.direction === "incoming" && (
+                <>
+                  <p className="text-base-content/70">
+                    {selectedUser.fullName} wants to message you.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      className="btn btn-primary btn-sm"
+                      disabled={
+                        !requests.some(
+                          (request) =>
+                            String(request.sender._id) ===
+                            String(selectedUser._id),
+                        )
+                      }
+                      onClick={() =>
+                        respondToRequest(
+                          requests.find(
+                            (request) =>
+                              String(request.sender._id) ===
+                              String(selectedUser._id),
+                          ),
+                          "accept",
+                        )
+                      }
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      disabled={
+                        !requests.some(
+                          (request) =>
+                            String(request.sender._id) ===
+                            String(selectedUser._id),
+                        )
+                      }
+                      onClick={() =>
+                        respondToRequest(
+                          requests.find(
+                            (request) =>
+                              String(request.sender._id) ===
+                              String(selectedUser._id),
+                          ),
+                          "decline",
+                        )
+                      }
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </>
+              )}
+            {relationship.status === "pending" &&
+              relationship.direction === "outgoing" && (
+                <p className="text-base-content/70">
+                  Message request sent. You can chat when they accept.
+                </p>
+              )}
+            {relationship.status === "declined" && (
+              <p className="text-base-content/70">
+                This message request was declined.
+              </p>
+            )}
+            {relationship.status === "blocked" && (
+              <p className="text-base-content/70">
+                This conversation is unavailable.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      <MessageInput />
+      {relationship.status === "accepted" && <MessageInput />}
     </div>
   );
 };

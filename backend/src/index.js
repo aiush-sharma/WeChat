@@ -1,4 +1,6 @@
 import { createServer } from "node:http";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
@@ -8,7 +10,12 @@ import dotenv from "dotenv";
 import { connectDB } from "./lib/db.js";
 import { initializeSocket } from "./lib/socket.js";
 
-dotenv.config();
+const backendEnv = dotenv.config({
+  path: resolve(dirname(fileURLToPath(import.meta.url)), "../.env"),
+});
+if (process.env.NODE_ENV === "development") {
+  process.env.EMAIL_MODE = backendEnv.parsed?.EMAIL_MODE || "smtp";
+}
 const app = express();
 const server = createServer(app);
 const PORT = process.env.PORT || 5000;

@@ -21,6 +21,9 @@ export const serializeUser = (user) => ({
   fullName: user.name,
   email: user.email,
   profilePic: user.profilePic,
+  gender: user.gender || null,
+  blockedUsers: user.blockedUsers || [],
+  mutedUsers: user.mutedUsers || [],
   createdAt: user.createdAt,
 });
 

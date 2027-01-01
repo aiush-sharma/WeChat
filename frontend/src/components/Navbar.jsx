@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
-import { LogOut, MessageSquare, Settings, User } from "lucide-react";
+import { Heart, LogOut, Settings } from "lucide-react";
 
 const Navbar = () => {
   const { logout, authUser } = useAuthStore();
+  const location = useLocation();
 
   return (
     <header
@@ -18,15 +19,16 @@ const Navbar = () => {
               className="flex items-center gap-2.5 hover:opacity-80 transition-all"
             >
               <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                <MessageSquare className="w-5 h-5 text-primary" />
+                <Heart className="w-5 h-5 fill-current text-rose-500" />
               </div>
-              <h1 className="text-lg font-bold">Mero Kura</h1>
+              <h1 className="text-lg font-bold">Mayalu</h1>
             </Link>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               to={"/settings"}
+              state={{ from: location.pathname }}
               className={`
               btn btn-sm gap-2 transition-colors
               
@@ -38,14 +40,26 @@ const Navbar = () => {
 
             {authUser && (
               <>
-                <Link to={"/profile"} className={`btn btn-sm gap-2`}>
-                  <User className="size-5" />
-                  <span className="hidden sm:inline">Profile</span>
+                <Link
+                  to="/profile"
+                  className="btn btn-sm btn-square"
+                  aria-label="Profile"
+                  title="Profile"
+                >
+                  <img
+                    src={authUser.profilePic || "/avatar.png"}
+                    alt="Profile"
+                    className="size-6 rounded-full object-cover"
+                  />
                 </Link>
 
-                <button className="flex gap-2 items-center" onClick={logout}>
+                <button
+                  className="btn btn-ghost btn-sm btn-square"
+                  aria-label="Log out"
+                  title="Log out"
+                  onClick={logout}
+                >
                   <LogOut className="size-5" />
-                  <span className="hidden sm:inline">Logout</span>
                 </button>
               </>
             )}

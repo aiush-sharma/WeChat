@@ -1,4 +1,4 @@
-import { MessageSquare } from "lucide-react";
+import { Heart } from "lucide-react";
 
 const NoChatSelected = () => {
   return (
@@ -11,15 +11,15 @@ const NoChatSelected = () => {
               className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center
              justify-center animate-bounce"
             >
-              <MessageSquare className="w-8 h-8 text-primary " />
+              <Heart className="w-8 h-8 fill-current text-rose-500" />
             </div>
           </div>
         </div>
 
         {/* Welcome Text */}
-        <h2 className="text-2xl font-bold">Welcome to Mero Kura!</h2>
+        <h2 className="text-2xl font-bold">Welcome to Mayalu!</h2>
         <p className="text-base-content/60">
-          Select a conversation from the sidebar to start chatting
+          Your next meaningful connection could start with a hello. Choose someone to begin.
         </p>
       </div>
     </div>

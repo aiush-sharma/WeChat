@@ -43,6 +43,14 @@ export const initializeSocket = (server) => {
     userSocketMap.set(userId, socket.id);
     io.emit("getOnlineUsers", Array.from(userSocketMap.keys()));
 
+    socket.on("typing", ({ receiverId, isTyping }) => {
+      if (typeof receiverId !== "string" || typeof isTyping !== "boolean") return;
+      const receiverSocketId = getReceiverSocketId(receiverId);
+      if (receiverSocketId) {
+        io.to(receiverSocketId).emit("typing", { senderId: userId, isTyping });
+      }
+    });
+
     socket.on("disconnect", () => {
       if (userSocketMap.get(userId) === socket.id) {
         userSocketMap.delete(userId);

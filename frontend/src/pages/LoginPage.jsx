@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import AuthImagePattern from "../components/AuthImagePattern";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, Loader2, Lock, Mail, MessageSquare } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,8 +25,15 @@ const LoginPage = () => {
           {/* Logo */}
           <div className="text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
-              <h1 className="text-2xl font-bold mt-2">Welcome Back</h1>
-              <p className="text-base-content/60">Sign in to your account</p>
+              <img
+                src="/avatar.png"
+                alt="Profile avatar"
+                className="size-14 rounded-full border-2 border-rose-500/30 object-cover"
+              />
+              <h1 className="text-2xl font-bold mt-2">Welcome back to Mayalu</h1>
+              <p className="text-base-content/60">
+                Sign in and see where a new connection can lead.
+              </p>
             </div>
           </div>
 
@@ -112,9 +119,9 @@ const LoginPage = () => {
 
       {/* Right Side - Image/Pattern */}
       <AuthImagePattern
-        title={"Welcome back!"}
+        title={"Find a connection worth smiling for"}
         subtitle={
-          "Sign in to continue your conversations and catch up with your messages."
+          "Meet new people, make a connection, and let your story begin with a conversation."
         }
       />
     </div>

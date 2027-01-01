@@ -31,3 +31,7 @@ Render service environment. Set the Render root directory to `backend` and its
 start command to `npm start`. Set the Vercel root directory to `frontend`; use
 `npm run build` with `dist` as the output directory. The backend requires
 Node.js 20 or newer. Production authentication cookies require HTTPS.
+Render Free web services block outbound SMTP ports, including Gmail's ports
+465 and 587. Use a Render plan that permits SMTP or an email delivery service
+reachable over HTTPS. SMTP connection timeouts are bounded so signup fails
+promptly instead of waiting indefinitely.

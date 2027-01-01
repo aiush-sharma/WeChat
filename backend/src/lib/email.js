@@ -30,6 +30,9 @@ export const sendSignupVerificationEmail = async (email, name, otp) => {
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user, pass: password },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
   await transporter.sendMail({
     from: { name: "Mayalu", address: user },

@@ -1,5 +1,12 @@
 import express from "express";
-import { login, logout, signup } from "../controllers/auth.controller.js";
+import {
+  login,
+  logout,
+  resendSignupVerification,
+  signup,
+  verifySignupEmail,
+  updateGender,
+} from "../controllers/auth.controller.js";
 import { protectRoute } from "../middlewares/auth.middleware.js";
 import { checkAuth, updateProfile } from "../lib/utils.js";
 
@@ -18,6 +25,9 @@ router.get(
 router.post("/login", login);
 router.post("/logout", logout);
 router.post("/signup", signup);
+router.post("/signup/resend-verification", resendSignupVerification);
+router.post("/signup/verify-email", verifySignupEmail);
 router.put("/update-profile", protectRoute, updateProfile);
+router.put("/update-gender", protectRoute, updateGender);
 
 export default router;

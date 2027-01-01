@@ -32,9 +32,20 @@ const sendViaGmailApi = async ({ to, subject, text }) => {
   });
   const tokenData = await tokenRes.json().catch(() => null);
   if (!tokenRes.ok || !tokenData?.access_token) {
-    const detail =
-      tokenData?.error_description || tokenData?.error || `HTTP ${tokenRes.status}`;
-    throw new Error(`Gmail OAuth token error: ${detail}`);
+    const code = tokenData?.error || `HTTP_${tokenRes.status}`;
+    const description = tokenData?.error_description || "";
+    const detail = description ? `${code}: ${description}` : code;
+    const hasQuotes = (value) => /^["'].*["']$/.test(value);
+    const diag = [
+      `status=${tokenRes.status}`,
+      `clientId=${clientId.slice(0, 6)}...(.apps=${clientId.endsWith(".apps.googleusercontent.com")},quotes=${hasQuotes(clientId)})`,
+      `secretGocspx=${clientSecret.startsWith("GOCSPX-")}`,
+      `secretQuotes=${hasQuotes(clientSecret)}`,
+      `refreshPrefix1=${refreshToken.startsWith("1//")}`,
+      `refreshQuotes=${hasQuotes(refreshToken)}`,
+      `len=${clientId.length}/${clientSecret.length}/${refreshToken.length}`,
+    ].join(" ");
+    throw new Error(`Gmail OAuth token error: ${detail} [${diag}]`);
   }
 
   const safeFrom = from.replace(/[\r\n]/g, "");
@@ -65,8 +76,9 @@ const sendViaGmailApi = async ({ to, subject, text }) => {
   });
   const sendData = await sendRes.json().catch(() => null);
   if (!sendRes.ok) {
+    const errStatus = sendData?.error?.status || `HTTP_${sendRes.status}`;
     const detail = sendData?.error?.message || `HTTP ${sendRes.status}`;
-    throw new Error(`Gmail API error: ${detail}`);
+    throw new Error(`Gmail API error: ${errStatus}: ${detail}`);
   }
 };
 

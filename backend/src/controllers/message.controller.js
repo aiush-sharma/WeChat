@@ -1,14 +1,52 @@
+import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 import Message from "../models/message.model.js";
-
+import MessageRequest from "../models/messageRequest.model.js";
+import Report from "../models/report.model.js";
 import { getReceiverSocketId, io } from "../lib/socket.js";
+
+const isBlocked = (user, otherUserId) =>
+  user.blockedUsers?.some((id) => String(id) === String(otherUserId));
+
+const hasAcceptedRequest = (requests) =>
+  requests.some((request) => request.status === "accepted");
+
+const findRequests = (firstUserId, secondUserId) =>
+  MessageRequest.find({
+    $or: [
+      { senderId: firstUserId, receiverId: secondUserId },
+      { senderId: secondUserId, receiverId: firstUserId },
+    ],
+  });
+
+const getRelationship = async (user, otherUserId) => {
+  const otherUser = await User.findById(otherUserId).select("blockedUsers");
+  if (!otherUser) return { status: "unavailable" };
+  if (isBlocked(user, otherUserId) || isBlocked(otherUser, user._id)) {
+    return { status: "blocked" };
+  }
+
+  const requests = await findRequests(user._id, otherUserId);
+  if (hasAcceptedRequest(requests)) return { status: "accepted" };
+
+  const request = requests.find((item) => item.status !== "accepted");
+  if (!request) return { status: "new" };
+
+  return {
+    status: request.status,
+    direction: String(request.receiverId) === String(user._id) ? "incoming" : "outgoing",
+  };
+};
 
 export const getUsersForSidebar = async (req, res) => {
   try {
-    const loggedInUserId = req.user._id;
     const filteredUsers = await User.find({
-      _id: { $ne: loggedInUserId },
-    }).select("-password");
+      $and: [
+        { _id: { $ne: req.user._id } },
+        { _id: { $nin: req.user.blockedUsers || [] } },
+        { blockedUsers: { $ne: req.user._id } },
+      ],
+    }).select("-password -blockedUsers -mutedUsers");
 
     res.status(200).json(
       filteredUsers.map((user) => ({
@@ -17,27 +55,65 @@ export const getUsersForSidebar = async (req, res) => {
       })),
     );
   } catch (error) {
-    console.error("Error in getUsersForSidebar: ", error.message);
-    res.status(500).json({ error: "Internal server error" });
+    console.error("Error in getUsersForSidebar:", error.message);
+    res.status(500).json({ message: "Unable to load contacts" });
   }
 };
 
 export const getMessages = async (req, res) => {
   try {
-    const { id: userToChatId } = req.params;
-    const myId = req.user._id;
+    const { id: otherUserId } = req.params;
+    if (!mongoose.isValidObjectId(otherUserId)) {
+      return res.status(400).json({ message: "Invalid user" });
+    }
+
+    const relationship = await getRelationship(req.user, otherUserId);
+    if (relationship.status === "unavailable") {
+      return res.status(404).json({ message: "User not found" });
+    }
+    if (relationship.status !== "accepted") {
+      return res.status(200).json({ messages: [], relationship });
+    }
 
     const messages = await Message.find({
       $or: [
-        { senderId: myId, receiverId: userToChatId },
-        { senderId: userToChatId, receiverId: myId },
+        { senderId: req.user._id, receiverId: otherUserId },
+        { senderId: otherUserId, receiverId: req.user._id },
       ],
-    });
+    }).sort({ createdAt: 1 });
 
-    res.status(200).json(messages);
+    res.status(200).json({ messages, relationship });
   } catch (error) {
-    console.log("Error in getMessages controller: ", error.message);
-    res.status(500).json({ error: "Internal server error" });
+    console.error("Error in getMessages controller:", error.message);
+    res.status(500).json({ message: "Unable to load messages" });
+  }
+};
+
+export const getMessageRequests = async (req, res) => {
+  try {
+    const requests = await MessageRequest.find({
+      receiverId: req.user._id,
+      status: "pending",
+    })
+      .populate("senderId", "name profilePic")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(
+      requests.map((request) => ({
+        _id: request._id,
+        sender: {
+          _id: request.senderId._id,
+          fullName: request.senderId.name,
+          profilePic: request.senderId.profilePic,
+        },
+        text: request.text,
+        image: request.image,
+        createdAt: request.createdAt,
+      })),
+    );
+  } catch (error) {
+    console.error("Error in getMessageRequests:", error.message);
+    res.status(500).json({ message: "Unable to load message requests" });
   }
 };
 
@@ -45,25 +121,215 @@ export const sendMessage = async (req, res) => {
   try {
     const { text, image } = req.body;
     const { id: receiverId } = req.params;
-    const senderId = req.user._id;
+    const sender = req.user;
+
+    if (!mongoose.isValidObjectId(receiverId) || String(receiverId) === String(sender._id)) {
+      return res.status(400).json({ message: "Invalid recipient" });
+    }
+    if ((!text || !text.trim()) && !image) {
+      return res.status(400).json({ message: "A message or image is required" });
+    }
+
+    const receiver = await User.findById(receiverId).select("blockedUsers");
+    if (!receiver) return res.status(404).json({ message: "User not found" });
+    if (isBlocked(sender, receiverId) || isBlocked(receiver, sender._id)) {
+      return res.status(403).json({ message: "This conversation is unavailable" });
+    }
+
+    const requests = await findRequests(sender._id, receiverId);
+    if (!hasAcceptedRequest(requests)) {
+      const previousRequest = requests.find(
+        (request) => request.status === "declined",
+      );
+      if (previousRequest) {
+        return res.status(403).json({ message: "This message request was declined" });
+      }
+
+      const incomingPending = requests.find(
+        (request) =>
+          request.status === "pending" &&
+          String(request.senderId) === String(receiverId),
+      );
+      if (incomingPending) {
+        return res.status(403).json({
+          message: "Accept or decline their message request before replying",
+        });
+      }
+
+      let request = requests.find(
+        (item) =>
+          item.status === "pending" &&
+          String(item.senderId) === String(sender._id),
+      );
+      if (!request) {
+        request = await MessageRequest.create({
+          senderId: sender._id,
+          receiverId,
+          text: text?.trim() || "",
+          image: image || "",
+        });
+        const receiverSocketId = getReceiverSocketId(receiverId);
+        if (receiverSocketId) {
+          io.to(receiverSocketId).emit("newMessageRequest", {
+            _id: request._id,
+            sender: {
+              _id: sender._id,
+              fullName: sender.name,
+              profilePic: sender.profilePic,
+            },
+            text: request.text,
+            image: request.image,
+            createdAt: request.createdAt,
+          });
+        }
+      }
+      return res.status(202).json({ requestPending: true });
+    }
 
     const newMessage = new Message({
-      senderId,
+      senderId: sender._id,
       receiverId,
-      text,
+      text: text?.trim() || "",
       image,
     });
 
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    if (receiverSocketId) newMessage.deliveredAt = new Date();
     await newMessage.save();
 
-    const receiverSocketId = getReceiverSocketId(receiverId);
     if (receiverSocketId) {
       io.to(receiverSocketId).emit("newMessage", newMessage);
     }
 
     res.status(201).json(newMessage);
   } catch (error) {
-    console.log("Error in sendMessage controller: ", error.message);
-    res.status(500).json({ error: "Internal server error" });
+    console.error("Error in sendMessage controller:", error.message);
+    res.status(500).json({ message: "Unable to send message" });
+  }
+};
+
+export const respondToMessageRequest = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid message request" });
+    }
+    const request = await MessageRequest.findOne({
+      _id: req.params.id,
+      receiverId: req.user._id,
+      status: "pending",
+    });
+    if (!request) {
+      return res.status(404).json({ message: "Message request not found" });
+    }
+
+    const sender = await User.findById(request.senderId).select("blockedUsers");
+    if (!sender || isBlocked(req.user, sender._id) || isBlocked(sender, req.user._id)) {
+      return res.status(403).json({ message: "This conversation is unavailable" });
+    }
+
+    if (req.body.action === "accept") {
+      const message = await Message.create({
+        senderId: request.senderId,
+        receiverId: request.receiverId,
+        text: request.text,
+        image: request.image,
+        deliveredAt: new Date(),
+      });
+      request.status = "accepted";
+      await request.save();
+      const senderSocketId = getReceiverSocketId(request.senderId);
+      if (senderSocketId) {
+        io.to(senderSocketId).emit("messageRequestAccepted", {
+          userId: String(req.user._id),
+          fullName: req.user.name,
+        });
+      }
+      return res.status(200).json({ status: "accepted" });
+    }
+
+    if (req.body.action === "decline") {
+      request.status = "declined";
+      await request.save();
+      const senderSocketId = getReceiverSocketId(request.senderId);
+      if (senderSocketId) {
+        io.to(senderSocketId).emit("messageRequestDeclined", {
+          userId: String(req.user._id),
+          fullName: req.user.name,
+        });
+      }
+      return res.status(200).json({ status: "declined" });
+    }
+
+    return res.status(400).json({ message: "Choose accept or decline" });
+  } catch (error) {
+    console.error("Error responding to message request:", error.message);
+    res.status(500).json({ message: "Unable to update message request" });
+  }
+};
+
+export const blockUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id) || String(id) === String(req.user._id)) {
+      return res.status(400).json({ message: "Invalid user" });
+    }
+    const user = await User.findById(id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    await User.updateOne({ _id: req.user._id }, { $addToSet: { blockedUsers: id } });
+    await MessageRequest.updateMany(
+      {
+        status: "pending",
+        $or: [
+          { senderId: req.user._id, receiverId: id },
+          { senderId: id, receiverId: req.user._id },
+        ],
+      },
+      { $set: { status: "declined" } },
+    );
+    res.status(200).json({ message: "User blocked" });
+  } catch (error) {
+    console.error("Error blocking user:", error.message);
+    res.status(500).json({ message: "Unable to block user" });
+  }
+};
+
+export const updateMutedUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id) || String(id) === String(req.user._id)) {
+      return res.status(400).json({ message: "Invalid user" });
+    }
+    if (!(await User.exists({ _id: id }))) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const update = req.body.muted
+      ? { $addToSet: { mutedUsers: id } }
+      : { $pull: { mutedUsers: id } };
+    await User.updateOne({ _id: req.user._id }, update);
+    res.status(200).json({ muted: Boolean(req.body.muted) });
+  } catch (error) {
+    console.error("Error updating mute setting:", error.message);
+    res.status(500).json({ message: "Unable to update mute setting" });
+  }
+};
+
+export const reportUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id) || String(id) === String(req.user._id)) {
+      return res.status(400).json({ message: "Invalid user" });
+    }
+    if (!(await User.exists({ _id: id }))) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    await Report.create({
+      reporterId: req.user._id,
+      reportedUserId: id,
+      reason: typeof req.body.reason === "string" ? req.body.reason : "",
+    });
+    res.status(201).json({ message: "Report submitted" });
+  } catch (error) {
+    console.error("Error reporting user:", error.message);
+    res.status(500).json({ message: "Unable to submit report" });
   }
 };

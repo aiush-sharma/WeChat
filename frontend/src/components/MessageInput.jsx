@@ -1,26 +1,40 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
+import { useAuthStore } from "../store/useAuthStore";
 import { Image, Send, X } from "lucide-react";
 import toast from "react-hot-toast";
+import { playMessageSound } from "../lib/notificationSound";
+import { compressImage } from "../lib/compressImage";
 
 const MessageInput = () => {
   const [text, setText] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
-  const { sendMessage } = useChatStore();
+  const { sendMessage, selectedUser, relationship } = useChatStore();
+  const socket = useAuthStore((state) => state.socket);
+  const typingTimerRef = useRef(null);
 
-  const handleImageChange = (e) => {
+  useEffect(
+    () => () => {
+      window.clearTimeout(typingTimerRef.current);
+      if (socket && selectedUser && relationship.status === "accepted") {
+        socket.emit("typing", {
+          receiverId: selectedUser._id,
+          isTyping: false,
+        });
+      }
+    },
+    [socket, selectedUser, relationship.status],
+  );
+
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
+    if (!file) return;
+    try {
+      setImagePreview(await compressImage(file));
+    } catch (error) {
+      toast.error(error.message || "Unable to process image");
     }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-    };
-    reader.readAsDataURL(file);
   };
 
   const removeImage = () => {
@@ -33,18 +47,29 @@ const MessageInput = () => {
     if (!text.trim() && !imagePreview) return;
 
     try {
-      await sendMessage({
+      const result = await sendMessage({
         text: text.trim(),
         image: imagePreview,
       });
 
-      // Clear form
+      if (!result) return;
+      playMessageSound();
       setText("");
       setImagePreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-    } catch (error) {
-      console.error("Failed to send message:", error);
+    } catch {
+      toast.error("Unable to send message");
     }
+  };
+
+  const handleTextChange = (value) => {
+    setText(value);
+    if (!socket || !selectedUser || relationship.status !== "accepted") return;
+    socket.emit("typing", { receiverId: selectedUser._id, isTyping: true });
+    window.clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = window.setTimeout(() => {
+      socket.emit("typing", { receiverId: selectedUser._id, isTyping: false });
+    }, 800);
   };
 
   return (
@@ -76,7 +101,7 @@ const MessageInput = () => {
             className="w-full input input-bordered rounded-lg input-sm sm:input-md"
             placeholder="Type a message..."
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => handleTextChange(e.target.value)}
           />
           <input
             type="file"

@@ -22,13 +22,14 @@ const App = () => {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
   const { theme } = useThemeStore();
   const location = useLocation();
-  const isPublicLanding = location.pathname === "/" && !authUser;
+  const isHomeRoute = location.pathname === "/";
+  const isPublicLanding = isHomeRoute && !authUser;
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
-  if (isCheckingAuth && !authUser)
+  if (isCheckingAuth && !authUser && !isHomeRoute)
     return (
       <div className="flex items-center justify-center h-screen">
         <Loader className="size-10 animate-spin" />

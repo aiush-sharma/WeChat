@@ -3,45 +3,213 @@ import { Link } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
+  BadgeCheck,
   Camera,
   Heart,
   LockKeyhole,
+  MapPin,
   Menu,
   MessageCircle,
   Sparkles,
+  Star,
   Video,
   X,
 } from "lucide-react";
 
+const demoProfiles = [
+  {
+    name: "Sana",
+    age: 26,
+    city: "Kathmandu",
+    bio: "Slow mornings, long walks, and finding the best momo spot in town.",
+    interests: ["Coffee", "Hiking", "Live music"],
+    image:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Aarav",
+    age: 28,
+    city: "Lalitpur",
+    bio: "Usually planning my next trip or trying a recipe I saw online.",
+    interests: ["Travel", "Cooking", "Books"],
+    image:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    name: "Mira",
+    age: 25,
+    city: "Bhaktapur",
+    bio: "Artist, amateur gardener, and enthusiastic playlist curator.",
+    interests: ["Art", "Plants", "Podcasts"],
+    image:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+  },
+];
+
 const features = [
   {
     icon: MessageCircle,
-    title: "Start with a hello",
+    title: "Meet beyond the swipe",
     description:
-      "Find someone interesting and make the first move with a simple message.",
+      "Discover people nearby and get a feel for who they are before you say hello.",
     color: "bg-[#fff0e8] text-[#e96746]",
   },
   {
     icon: Camera,
-    title: "Share little moments",
+    title: "Show up as yourself",
     description:
-      "Put a bit of your world out there with photos, posts, and everyday updates.",
+      "Share the interests, photos, and little details that make your profile yours.",
     color: "bg-[#f3edff] text-[#8264c7]",
   },
   {
     icon: Video,
-    title: "Make it feel closer",
+    title: "Take it at your pace",
     description:
-      "When the conversation is flowing, take it up a notch with a voice or video call.",
+      "Start with a message, keep chatting, and move to a call when it feels right.",
     color: "bg-[#e9f5ee] text-[#438c65]",
   },
 ];
 
 const steps = [
-  ["01", "Make your profile yours", "Add a photo and a few details that feel like you."],
-  ["02", "Meet someone new", "Browse people and discover a conversation worth starting."],
-  ["03", "See where it goes", "Chat, share a moment, or say hello face to face."],
+  ["01", "Make a profile", "Add a photo and the details you want people to know."],
+  ["02", "Discover people", "Browse profiles and find someone who catches your eye."],
+  ["03", "Start a conversation", "Send a hello and let the connection grow naturally."],
 ];
+
+const sampleReviews = [
+  {
+    name: "Riya M.",
+    detail: "Sample member story",
+    quote:
+      "I liked that I could take my time, read someone's profile, and start with a real conversation.",
+    initials: "R",
+    color: "bg-[#f4d6c6] text-[#8b4e38]",
+  },
+  {
+    name: "Aman K.",
+    detail: "Sample member story",
+    quote:
+      "The app feels warm and simple. It made meeting someone new feel a lot less awkward.",
+    initials: "A",
+    color: "bg-[#dcd2f0] text-[#604c8a]",
+  },
+  {
+    name: "Mina T.",
+    detail: "Sample member story",
+    quote:
+      "We started talking about music and ended up on our first coffee date the next week.",
+    initials: "M",
+    color: "bg-[#d2e7d6] text-[#477353]",
+  },
+];
+
+const DiscoveryDemo = () => {
+  const [profileIndex, setProfileIndex] = useState(0);
+  const [demoMessage, setDemoMessage] = useState("");
+  const profile = demoProfiles[profileIndex];
+
+  const showNextProfile = (liked) => {
+    setDemoMessage(
+      liked
+        ? `Demo like sent to ${profile.name}. Create a profile to meet people for real.`
+        : "No worries. Here is someone else to discover.",
+    );
+    setProfileIndex((index) => (index + 1) % demoProfiles.length);
+  };
+
+  return (
+    <div
+      id="discover"
+      className="scroll-mt-24 rounded-[30px] border border-white bg-white/80 p-3 shadow-[0_28px_90px_rgba(91,65,48,0.16)] backdrop-blur sm:p-5"
+    >
+      <div className="flex items-center justify-between px-2 pb-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#dd6849]">
+            Mayalu discover
+          </p>
+          <h2 className="mt-1 text-lg font-extrabold tracking-[-0.03em]">
+            Your next hello
+          </h2>
+        </div>
+        <span className="rounded-full bg-[#fff1e9] px-3 py-1.5 text-[11px] font-bold text-[#a4533a]">
+          Demo preview
+        </span>
+      </div>
+
+      <article className="relative isolate min-h-[440px] overflow-hidden rounded-[24px] bg-[#d6b49f] sm:min-h-[490px]">
+        <img
+          key={profile.image}
+          src={profile.image}
+          alt={`Sample profile of ${profile.name}`}
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-transparent to-black/80" />
+        <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
+          <span className="rounded-full bg-black/30 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+            1 of 3 profiles
+          </span>
+          <span className="flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#49413c]">
+            <BadgeCheck className="size-3.5 text-[#3d9b70]" />
+            Sample profile
+          </span>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h3 className="text-3xl font-extrabold tracking-[-0.04em]">
+                {profile.name}, {profile.age}
+              </h3>
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-white/90">
+                <MapPin className="size-4" />
+                {profile.city}
+              </p>
+            </div>
+            <span className="mb-1 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur">
+              Looking to connect
+            </span>
+          </div>
+          <p className="mt-4 max-w-md text-sm leading-6 text-white/90">
+            {profile.bio}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {profile.interests.map((interest) => (
+              <span
+                key={interest}
+                className="rounded-full border border-white/35 bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur"
+              >
+                {interest}
+              </span>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <div className="flex items-center justify-center gap-5 py-4">
+        <button
+          type="button"
+          onClick={() => showNextProfile(false)}
+          className="flex size-12 items-center justify-center rounded-full border border-[#eee2da] bg-white text-[#897c73] shadow-sm transition hover:-translate-y-1 hover:border-[#d7c2b5] hover:text-[#514a45]"
+          aria-label="Pass on sample profile"
+          title="Pass"
+        >
+          <X className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => showNextProfile(true)}
+          className="flex size-14 items-center justify-center rounded-full bg-[#ec6847] text-white shadow-[0_8px_20px_rgba(219,103,71,0.28)] transition hover:-translate-y-1 hover:bg-[#d95738]"
+          aria-label="Like sample profile"
+          title="Like"
+        >
+          <Heart className="size-6 fill-current" />
+        </button>
+      </div>
+      <p className="min-h-5 px-2 text-center text-xs text-[#8c8179]" aria-live="polite">
+        {demoMessage || "Try the demo buttons. No account or action is saved."}
+      </p>
+    </div>
+  );
+};
 
 const LandingPage = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,14 +235,14 @@ const LandingPage = () => {
           </Link>
 
           <nav className="hidden items-center gap-9 text-[14px] font-semibold text-[#514a45] md:flex">
-            <a className="transition hover:text-[#d85b3c]" href="#features">
+            <a className="transition hover:text-[#d85b3c]" href="#discover">
               Discover
             </a>
             <a className="transition hover:text-[#d85b3c]" href="#how-it-works">
               How it works
             </a>
-            <a className="transition hover:text-[#d85b3c]" href="#your-space">
-              Your space
+            <a className="transition hover:text-[#d85b3c]" href="#reviews">
+              Reviews
             </a>
           </nav>
 
@@ -107,7 +275,7 @@ const LandingPage = () => {
         {menuOpen && (
           <nav className="border-t border-[#eee5de] bg-[#fffaf6] px-5 py-4 md:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-1">
-              <a className="rounded-xl px-3 py-3 font-semibold" href="#features" onClick={closeMenu}>
+              <a className="rounded-xl px-3 py-3 font-semibold" href="#discover" onClick={closeMenu}>
                 Discover
               </a>
               <a
@@ -117,8 +285,8 @@ const LandingPage = () => {
               >
                 How it works
               </a>
-              <a className="rounded-xl px-3 py-3 font-semibold" href="#your-space" onClick={closeMenu}>
-                Your space
+              <a className="rounded-xl px-3 py-3 font-semibold" href="#reviews" onClick={closeMenu}>
+                Reviews
               </a>
               <div className="mt-2 flex gap-3 border-t border-[#eee5de] pt-4">
                 <Link
@@ -150,31 +318,31 @@ const LandingPage = () => {
             <div className="max-w-[620px]">
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#f1ddd1] bg-white/80 px-4 py-2 text-sm font-semibold text-[#a4533a] shadow-sm">
                 <Sparkles className="size-4 text-[#ec6847]" />
-                A little more human, a little less scrolling
+                Dating, with more heart and less pressure
               </div>
               <h1 className="font-serif text-[clamp(3.3rem,7vw,5.7rem)] leading-[0.98] tracking-[-0.055em] text-[#292521]">
-                Find your
+                Meet someone
                 <br />
-                people. <span className="text-[#e76b4c]">Feel</span>
+                new. Make it
                 <br />
-                a little closer.
+                <span className="text-[#e76b4c]">meaningful.</span>
               </h1>
               <p className="mt-7 max-w-[500px] text-lg leading-8 text-[#716861] sm:text-xl">
-                New conversations, shared moments, and connections that grow at
-                your pace. Your next good hello starts here.
+                Discover people who catch your eye, find the little things you
+                have in common, and start a conversation at your own pace.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/signup"
                   className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#ec6847] px-7 text-base font-bold text-white shadow-[0_12px_24px_rgba(219,103,71,0.22)] transition hover:-translate-y-0.5 hover:bg-[#d95738]"
                 >
-                  Meet someone new <ArrowRight className="size-5" />
+                  Create your free profile <ArrowRight className="size-5" />
                 </Link>
                 <a
-                  href="#how-it-works"
+                  href="#discover"
                   className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-[#e7d9d0] bg-white/70 px-7 text-base font-bold text-[#514a45] transition hover:border-[#d7b6a6] hover:bg-white"
                 >
-                  Get to know Mayalu <ArrowDown className="size-4" />
+                  Try the demo <ArrowDown className="size-4" />
                 </a>
               </div>
               <div className="mt-8 flex items-center gap-3 text-sm text-[#766d66]">
@@ -189,111 +357,12 @@ const LandingPage = () => {
                     M
                   </span>
                 </div>
-                <span>Good conversations begin one person at a time.</span>
+                <span>Sample profiles · Demo likes don&apos;t leave this page.</span>
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[560px] py-8 sm:py-12">
-              <div className="absolute left-2 top-10 size-20 rounded-[28px] bg-[#f4d7c6] rotate-[-12deg] sm:left-4 sm:size-24" />
-              <div className="absolute bottom-8 right-1 size-24 rounded-full border-[14px] border-[#f0dfd5] sm:right-0 sm:size-28" />
-
-              <div className="relative rounded-[30px] border border-white/80 bg-white/75 p-3 shadow-[0_28px_90px_rgba(91,65,48,0.14)] backdrop-blur sm:p-5">
-                <div className="overflow-hidden rounded-[23px] border border-[#f1e9e3] bg-[#fffdfb]">
-                  <div className="flex items-center justify-between border-b border-[#f2ebe6] px-5 py-4">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-[#ec6847] text-white">
-                        <Heart className="size-4 fill-current" />
-                      </span>
-                      <span className="font-extrabold tracking-[-0.04em]">mayalu</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 rounded-full bg-[#eef6ef] px-2.5 py-1 text-[11px] font-bold text-[#518260]">
-                      <span className="size-1.5 rounded-full bg-[#69a879]" />
-                      your space
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 p-4 sm:grid-cols-[0.92fr_1.08fr] sm:p-5">
-                    <div className="relative flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#f7d8c7] via-[#f2bd9e] to-[#e9a789] p-5 text-[#593b2d] sm:min-h-[315px]">
-                      <div className="absolute -right-10 top-8 size-36 rounded-full border-[20px] border-white/20" />
-                      <div className="relative flex items-center justify-between">
-                        <span className="rounded-full bg-white/70 px-3 py-1 text-[11px] font-bold">
-                          A new connection
-                        </span>
-                        <Heart className="size-5 fill-white/80 text-white/80" />
-                      </div>
-                      <div className="relative">
-                        <div className="mb-3 flex size-[76px] items-center justify-center rounded-full border-4 border-white/70 bg-[#d69e83] text-2xl font-bold text-white shadow-lg">
-                          S
-                        </div>
-                        <h2 className="text-2xl font-bold">Sana</h2>
-                        <p className="mt-1 text-sm text-[#704d3d]">
-                          Loves slow mornings & good stories
-                        </p>
-                        <button
-                          type="button"
-                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-bold text-[#a24f36] shadow-sm transition hover:bg-[#fff7f2]"
-                        >
-                          <MessageCircle className="size-4" />
-                          Say hello
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex min-h-[270px] flex-col rounded-[20px] border border-[#f1e9e3] bg-white p-4 sm:min-h-[315px] sm:p-5">
-                      <div className="flex items-center gap-3 border-b border-[#f3ece7] pb-4">
-                        <span className="relative flex size-10 items-center justify-center rounded-full bg-[#d8caec] font-bold text-[#634d85]">
-                          A
-                          <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#6eaa7a]" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-bold">Aarav</p>
-                          <p className="text-xs text-[#8b817a]">Online now</p>
-                        </div>
-                        <Video className="ml-auto size-5 text-[#9a8d84]" />
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-center gap-3 py-4">
-                        <p className="max-w-[88%] self-start rounded-2xl rounded-bl-md bg-[#f5eee9] px-3.5 py-2.5 text-sm leading-5 text-[#5b514a]">
-                          Hey! What is one small thing that made you smile today?
-                        </p>
-                        <p className="max-w-[88%] self-end rounded-2xl rounded-br-md bg-[#ec6847] px-3.5 py-2.5 text-sm leading-5 text-white">
-                          Finding a new playlist for my evening walk.
-                        </p>
-                        <div className="flex gap-1 self-start rounded-full bg-[#f5eee9] px-3 py-2">
-                          <span className="size-1.5 animate-bounce rounded-full bg-[#aa9c92]" />
-                          <span className="size-1.5 animate-bounce rounded-full bg-[#aa9c92] [animation-delay:120ms]" />
-                          <span className="size-1.5 animate-bounce rounded-full bg-[#aa9c92] [animation-delay:240ms]" />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 rounded-full border border-[#eee5de] bg-[#fffdfb] px-3 py-2.5 text-xs text-[#9b9189]">
-                        <span className="flex-1">Write a kind hello...</span>
-                        <span className="flex size-7 items-center justify-center rounded-full bg-[#ec6847] text-white">
-                          <ArrowRight className="size-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center gap-2 border-t border-[#f2ebe6] px-4 py-3 text-xs font-medium text-[#847970]">
-                    <LockKeyhole className="size-3.5 text-[#6c9b73]" />
-                    Your conversations are yours.
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-1 left-0 flex items-center gap-3 rounded-2xl border border-[#f1e9e3] bg-white px-4 py-3 shadow-[0_12px_35px_rgba(91,65,48,0.12)] sm:-left-5">
-                <span className="flex size-10 items-center justify-center rounded-full bg-[#f8e9dc] text-[#d66d4e]">
-                  <Heart className="size-5 fill-current" />
-                </span>
-                <span>
-                  <span className="block text-xs font-bold text-[#49413c]">
-                    A thoughtful hello
-                  </span>
-                  <span className="text-[11px] text-[#8c8179]">
-                    could be the start of something
-                  </span>
-                </span>
-              </div>
+            <div className="mx-auto w-full max-w-[560px] py-8 sm:py-12">
+              <DiscoveryDemo />
             </div>
           </div>
         </section>
@@ -328,14 +397,14 @@ const LandingPage = () => {
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#dc6849]">
-                A place to connect
+                Dating, your way
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">
-                Good things grow from a conversation.
+                Chemistry starts with being yourself.
               </h2>
               <p className="mt-4 text-lg leading-8 text-[#766d66]">
-                Mayalu brings the little ways of getting closer together in one
-                welcoming space.
+                Discover people, share what you care about, and start with a
+                conversation that feels natural.
               </p>
             </div>
 
@@ -364,6 +433,54 @@ const LandingPage = () => {
           </div>
         </section>
 
+        <section id="reviews" className="scroll-mt-24 bg-[#fff3eb] px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#dc6849]">
+                Sample community reviews
+              </p>
+              <h2 className="mt-4 font-serif text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">
+                The best part is who you meet.
+              </h2>
+              <p className="mt-4 text-base leading-7 text-[#766d66]">
+                Placeholder stories for the Mayalu demo. Replace these with
+                verified member reviews when they are available.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              {sampleReviews.map((review) => (
+                <figure
+                  key={review.name}
+                  className="flex h-full flex-col rounded-[24px] border border-[#f1e4dc] bg-white p-6 shadow-[0_8px_24px_rgba(91,65,48,0.04)]"
+                >
+                  <div className="flex gap-1 text-[#e69444]" aria-label="5 out of 5 stars">
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <Star key={index} className="size-4 fill-current" />
+                    ))}
+                  </div>
+                  <blockquote className="mt-5 flex-1 text-[15px] leading-7 text-[#5f5650]">
+                    “{review.quote}”
+                  </blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3 border-t border-[#f2ebe6] pt-5">
+                    <span
+                      className={`flex size-11 items-center justify-center rounded-full text-sm font-extrabold ${review.color}`}
+                    >
+                      {review.initials}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-[#3d3732]">
+                        {review.name}
+                      </span>
+                      <span className="text-xs text-[#8c8179]">{review.detail}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section
           id="how-it-works"
           className="scroll-mt-24 bg-[#292521] px-5 py-20 text-white sm:px-8 sm:py-24"
@@ -374,17 +491,17 @@ const LandingPage = () => {
                 No rush, no script
               </p>
               <h2 className="mt-4 max-w-lg font-serif text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">
-                Your kind of connection starts with you.
+                Your dating life, on your terms.
               </h2>
               <p className="mt-5 max-w-lg leading-7 text-white/65">
-                Set up your space, meet people on your terms, and choose how
-                you want to keep in touch.
+                Create a profile, find people you are curious about, and choose
+                when you are ready to say hello.
               </p>
               <Link
                 to="/signup"
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-bold text-[#292521] transition hover:bg-[#f9e9df]"
               >
-                Start your story <ArrowRight className="size-4" />
+                Create your profile <ArrowRight className="size-4" />
               </Link>
             </div>
 
@@ -411,21 +528,21 @@ const LandingPage = () => {
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-[30px] bg-[#f4e5da] px-7 py-10 sm:px-12 sm:py-14 md:flex-row md:items-center">
             <div className="max-w-2xl">
               <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-[#a4533a]">
-                Take it at your pace
+                Your next connection starts here
               </p>
               <h2 className="mt-3 font-serif text-4xl leading-tight tracking-[-0.04em] sm:text-5xl">
-                There&apos;s room for a new hello.
+                Ready to meet someone new?
               </h2>
               <p className="mt-4 max-w-xl leading-7 text-[#71645b]">
-                Make a profile, find a conversation, and let connection happen
-                one moment at a time.
+                Join Mayalu and start discovering people who share your kind of
+                spark.
               </p>
             </div>
             <Link
               to="/signup"
               className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#ec6847] px-7 py-4 font-bold text-white shadow-[0_10px_22px_rgba(219,103,71,0.2)] transition hover:-translate-y-0.5 hover:bg-[#d95738]"
             >
-              Join Mayalu <ArrowRight className="size-5" />
+              Get started free <ArrowRight className="size-5" />
             </Link>
           </div>
         </section>
@@ -437,7 +554,7 @@ const LandingPage = () => {
             <Heart className="size-4 fill-[#ec6847] text-[#ec6847]" />
             mayalu
           </Link>
-          <p>Made for people, and the moments that bring them closer.</p>
+          <p>Sample demo experience. Find a connection that feels like you.</p>
           <div className="flex gap-5 font-semibold">
             <Link className="transition hover:text-[#d85b3c]" to="/login">
               Log in

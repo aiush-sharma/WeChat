@@ -3,6 +3,7 @@ import { axiosInstance } from "../lib/axios.js";
 import { SOCKET_BASE_URL } from "../lib/serviceUrls.js";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
+import { useCallStore } from "./useCallStore.js";
 
 export const useAuthStore = create((set, get) => ({
   authUser: null,
@@ -153,12 +154,18 @@ export const useAuthStore = create((set, get) => ({
     socket.connect();
 
     set({ socket: socket });
+    useCallStore.getState().subscribeToCallEvents(socket);
 
     socket.on("getOnlineUsers", (userIds) => {
       set({ onlineUsers: userIds });
     });
   },
   disconnectSocket: () => {
-    if (get().socket?.connected) get().socket.disconnect();
+    useCallStore.getState().cleanupCallEvents();
+    const socket = get().socket;
+    if (socket) {
+      socket.disconnect();
+      set({ socket: null, onlineUsers: [] });
+    }
   },
 }));

@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
+import { useCallStore } from "../store/useCallStore";
 import { useChatStore } from "../store/useChatStore";
 
 const ChatHeader = () => {
@@ -20,7 +21,9 @@ const ChatHeader = () => {
     reportUser,
   } = useChatStore();
   const { onlineUsers, authUser } = useAuthStore();
+  const { startCall, callStatus } = useCallStore();
   const isOnline = onlineUsers.includes(selectedUser._id);
+  const canCall = isOnline && callStatus === "idle";
   const isMuted = authUser.mutedUsers?.some(
     (id) => String(id) === String(selectedUser._id),
   );
@@ -54,18 +57,32 @@ const ChatHeader = () => {
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square"
-            disabled
-            title="Voice calls are coming soon"
-            aria-label="Voice call coming soon"
+            disabled={!canCall}
+            onClick={() => startCall(selectedUser, "audio")}
+            title={
+              !isOnline
+                ? "User is offline"
+                : callStatus !== "idle"
+                  ? "Already in a call"
+                  : "Start voice call"
+            }
+            aria-label="Start voice call"
           >
             <Phone size={18} />
           </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square"
-            disabled
-            title="Video calls are coming soon"
-            aria-label="Video call coming soon"
+            disabled={!canCall}
+            onClick={() => startCall(selectedUser, "video")}
+            title={
+              !isOnline
+                ? "User is offline"
+                : callStatus !== "idle"
+                  ? "Already in a call"
+                  : "Start video call"
+            }
+            aria-label="Start video call"
           >
             <Video size={18} />
           </button>

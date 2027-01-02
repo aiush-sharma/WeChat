@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import toast from "react-hot-toast";
+import { startRingSound, stopRingSound } from "../lib/callSound";
 
 const RING_TIMEOUT_MS = 45_000;
 
@@ -86,6 +87,7 @@ export const useCallStore = create((set, get) => {
   };
 
   const resetCall = () => {
+    stopRingSound();
     clearTimers();
     const { localStream, remoteStream } = get();
     stopStream(localStream);
@@ -160,6 +162,7 @@ export const useCallStore = create((set, get) => {
     const handleConnected = () => {
       if (get().callId !== callId) return;
       if (get().callStatus !== "connected") {
+        stopRingSound();
         if (ringTimer) {
           clearTimeout(ringTimer);
           ringTimer = null;
@@ -255,6 +258,7 @@ export const useCallStore = create((set, get) => {
         isCameraOff: callType !== "video",
         callDuration: 0,
       });
+      startRingSound("outgoing");
 
       try {
         const pc = setupPeerConnection(socket, peerId, callId, localStream);
@@ -311,6 +315,7 @@ export const useCallStore = create((set, get) => {
         return;
       }
 
+      stopRingSound();
       set({
         callStatus: "connecting",
         localStream,
@@ -402,10 +407,12 @@ export const useCallStore = create((set, get) => {
           },
           callDuration: 0,
         });
+        startRingSound("incoming");
       };
 
       const handleAnswered = async ({ callId, answer }) => {
         if (get().callId !== callId || !peerConnection || !answer) return;
+        stopRingSound();
         if (ringTimer) {
           clearTimeout(ringTimer);
           ringTimer = null;

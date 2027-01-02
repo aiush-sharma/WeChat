@@ -21,27 +21,54 @@ export const serializeUser = (user) => ({
   fullName: user.name,
   email: user.email,
   profilePic: user.profilePic,
+  bio: user.bio || "",
   gender: user.gender || null,
   blockedUsers: user.blockedUsers || [],
   mutedUsers: user.mutedUsers || [],
+  nicknames: (user.nicknames || []).map((entry) => ({
+    userId: String(entry.userId),
+    nickname: entry.nickname,
+  })),
   createdAt: user.createdAt,
 });
 
+const MAX_BIO_LENGTH = 160;
+
 export const updateProfile = async (req, res) => {
   try {
-    const { profilePic } = req.body;
+    const { profilePic, bio } = req.body ?? {};
     const userId = req.user._id;
+    const updates = {};
 
-    if (!profilePic) {
-      return res.status(400).json({ message: "Profile pic is required" });
+    if (profilePic !== undefined) {
+      if (typeof profilePic !== "string" || !profilePic) {
+        return res.status(400).json({ message: "Profile pic must be a valid image" });
+      }
+      updates.profilePic = profilePic;
+    }
+
+    if (bio !== undefined) {
+      if (typeof bio !== "string") {
+        return res.status(400).json({ message: "Bio must be text" });
+      }
+      const trimmedBio = bio.trim();
+      if (trimmedBio.length > MAX_BIO_LENGTH) {
+        return res.status(400).json({
+          message: `Bio must be ${MAX_BIO_LENGTH} characters or less`,
+        });
+      }
+      updates.bio = trimmedBio;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Provide a profile pic or bio to update" });
     }
 
     const updatedUser = await User.findByIdAndUpdate(
       userId,
-      { profilePic },
-      { new: true }
-    )
-      .select("-password");
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select("-password");
 
     if (!updatedUser) {
       return res.status(404).json({ message: "User not found" });

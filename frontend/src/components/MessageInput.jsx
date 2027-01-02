@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
-import { Image, Send, X } from "lucide-react";
+import { Camera, Image, Send, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { playMessageSound } from "../lib/notificationSound";
 import { compressImage } from "../lib/compressImage";
+import CameraModal from "./CameraModal";
 
 const MessageInput = () => {
   const [text, setText] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
   const fileInputRef = useRef(null);
   const { sendMessage, selectedUser, relationship } = useChatStore();
   const socket = useAuthStore((state) => state.socket);
@@ -113,9 +115,21 @@ const MessageInput = () => {
 
           <button
             type="button"
-            className={`hidden sm:flex btn btn-circle
+            className="btn btn-circle btn-sm sm:btn-md text-rose-500"
+            onClick={() => setIsCameraOpen(true)}
+            title="Open camera with filters"
+            aria-label="Open camera with filters"
+          >
+            <Camera size={20} />
+          </button>
+
+          <button
+            type="button"
+            className={`btn btn-circle btn-sm sm:btn-md
                      ${imagePreview ? "text-emerald-500" : "text-zinc-400"}`}
             onClick={() => fileInputRef.current?.click()}
+            title="Attach image"
+            aria-label="Attach image"
           >
             <Image size={20} />
           </button>
@@ -128,6 +142,12 @@ const MessageInput = () => {
           <Send size={22} />
         </button>
       </form>
+
+      <CameraModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onCapture={(dataUrl) => setImagePreview(dataUrl)}
+      />
     </div>
   );
 };

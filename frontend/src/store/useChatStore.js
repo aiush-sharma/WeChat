@@ -150,6 +150,30 @@ export const useChatStore = create((set, get) => ({
     }
   },
 
+  setNickname: async (user, nickname) => {
+    try {
+      const res = await axiosInstance.put(`/messages/users/${user._id}/nickname`, {
+        nickname,
+      });
+      const current = useAuthStore.getState().authUser;
+      useAuthStore.setState({
+        authUser: {
+          ...current,
+          nicknames: res.data.nicknames,
+        },
+      });
+      toast.success(
+        res.data.nickname
+          ? `Nickname set to "${res.data.nickname}"`
+          : "Nickname removed",
+      );
+      return true;
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Unable to update nickname"));
+      return false;
+    }
+  },
+
   reportUser: async (user) => {
     try {
       await axiosInstance.post(`/messages/users/${user._id}/report`, {});

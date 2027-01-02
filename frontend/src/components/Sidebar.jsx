@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
+import { getDisplayName } from "../lib/utils";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton";
 import { Check, Heart, X } from "lucide-react";
 
@@ -16,7 +17,7 @@ const Sidebar = () => {
     isUsersLoading,
   } = useChatStore();
 
-  const { onlineUsers } = useAuthStore();
+  const { onlineUsers, authUser } = useAuthStore();
 
   useEffect(() => {
     getUsers();
@@ -56,7 +57,7 @@ const Sidebar = () => {
                   />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">
-                      {request.sender.fullName}
+                      {getDisplayName(request.sender, authUser)}
                     </span>
                     <span className="block truncate text-xs opacity-70">
                       {request.text || "Sent an image"}
@@ -115,7 +116,9 @@ const Sidebar = () => {
 
               {/* User info - only visible on larger screens */}
               <div className="hidden lg:block text-left min-w-0">
-                <div className="font-medium truncate">{user.fullName}</div>
+                <div className="font-medium truncate">
+                  {getDisplayName(user, authUser)}
+                </div>
               </div>
             </button>
           );

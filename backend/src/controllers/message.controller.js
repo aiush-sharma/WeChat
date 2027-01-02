@@ -46,7 +46,7 @@ export const getUsersForSidebar = async (req, res) => {
         { _id: { $nin: req.user.blockedUsers || [] } },
         { blockedUsers: { $ne: req.user._id } },
       ],
-    }).select("-password -blockedUsers -mutedUsers");
+    }).select("-password -blockedUsers -mutedUsers -nicknames");
 
     res.status(200).json(
       filteredUsers.map((user) => ({
@@ -310,6 +310,55 @@ export const updateMutedUser = async (req, res) => {
   } catch (error) {
     console.error("Error updating mute setting:", error.message);
     res.status(500).json({ message: "Unable to update mute setting" });
+  }
+};
+
+const MAX_NICKNAME_LENGTH = 32;
+
+export const updateNickname = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id) || String(id) === String(req.user._id)) {
+      return res.status(400).json({ message: "Invalid user" });
+    }
+    if (!(await User.exists({ _id: id }))) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    if (typeof req.body?.nickname !== "string") {
+      return res.status(400).json({ message: "Nickname must be text" });
+    }
+
+    const nickname = req.body.nickname.trim();
+    if (nickname.length > MAX_NICKNAME_LENGTH) {
+      return res.status(400).json({
+        message: `Nickname must be ${MAX_NICKNAME_LENGTH} characters or less`,
+      });
+    }
+
+    await User.updateOne(
+      { _id: req.user._id },
+      { $pull: { nicknames: { userId: id } } },
+    );
+
+    if (nickname) {
+      await User.updateOne(
+        { _id: req.user._id },
+        { $push: { nicknames: { userId: id, nickname } } },
+      );
+    }
+
+    const updatedUser = await User.findById(req.user._id)
+      .select("nicknames")
+      .lean();
+    const nicknames = (updatedUser?.nicknames || []).map((entry) => ({
+      userId: String(entry.userId),
+      nickname: entry.nickname,
+    }));
+
+    return res.status(200).json({ userId: id, nickname, nicknames });
+  } catch (error) {
+    console.error("Error updating nickname:", error.message);
+    return res.status(500).json({ message: "Unable to update nickname" });
   }
 };
 

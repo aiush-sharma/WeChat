@@ -253,7 +253,7 @@ const MessageInput = () => {
     !isSending && !isRecording && (Boolean(text.trim()) || Boolean(imagePreview) || Boolean(audioPreview));
 
   return (
-    <div className="p-4 w-full">
+    <div className="w-full border-t border-[#eee5de] bg-white p-4">
       {(imagePreview || audioPreview) && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
           {imagePreview && (
@@ -328,7 +328,7 @@ const MessageInput = () => {
           <div className="flex-1 flex items-center gap-2">
             <input
               type="text"
-              className="w-full input input-bordered rounded-lg input-sm sm:input-md"
+              className="input input-bordered input-sm w-full rounded-xl border-[#eaded5] bg-[#fffdfb] sm:input-md"
               placeholder="Type a message..."
               value={text}
               onChange={(e) => handleTextChange(e.target.value)}
@@ -344,7 +344,7 @@ const MessageInput = () => {
 
             <button
               type="button"
-              className="btn btn-circle btn-sm sm:btn-md text-rose-500"
+              className="btn btn-circle btn-sm text-primary sm:btn-md"
               onClick={() => setIsCameraOpen(true)}
               title="Open camera with filters"
               aria-label="Open camera with filters"

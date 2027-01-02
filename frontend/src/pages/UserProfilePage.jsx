@@ -85,7 +85,7 @@ const UserProfilePage = () => {
   const nickname = profileUser ? getUserNickname(profileUser._id, authUser) : "";
 
   return (
-    <div className="min-h-screen pt-20 pb-12">
+    <div className="min-h-screen bg-[#fffaf6] pb-12 pt-20">
       <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
         <button
           type="button"
@@ -97,15 +97,15 @@ const UserProfilePage = () => {
         </button>
 
         {error ? (
-          <div className="rounded-2xl bg-base-200 p-10 text-center text-sm text-base-content/70">
+          <div className="rounded-[26px] border border-[#eee5de] bg-white p-10 text-center text-sm text-[#766d66] shadow-sm">
             {error}
           </div>
         ) : (
           <>
-            <div className="bg-base-300 rounded-2xl p-5 sm:p-7">
+            <div className="rounded-[28px] border border-[#eee5de] bg-white p-5 shadow-[0_12px_38px_rgba(91,65,48,0.06)] sm:p-7">
               {isLoading && !profileUser ? (
                 <div className="flex items-center gap-6 animate-pulse">
-                  <div className="size-24 sm:size-32 rounded-full bg-base-200" />
+                  <div className="size-24 rounded-full bg-base-200 sm:size-32" />
                   <div className="flex-1 space-y-3">
                     <div className="h-6 w-40 rounded bg-base-200" />
                     <div className="h-4 w-24 rounded bg-base-200" />
@@ -119,14 +119,14 @@ const UserProfilePage = () => {
                       <button
                         type="button"
                         onClick={() => setIsDpOpen(true)}
-                        className="block rounded-full focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        className="block rounded-full focus:outline-none focus:ring-2 focus:ring-primary"
                         title="View full profile picture"
                         aria-label="View full profile picture"
                       >
                         <img
                           src={profileUser.profilePic || "/avatar.png"}
                           alt={profileUser.fullName}
-                          className="size-24 sm:size-32 rounded-full object-cover border-4 border-rose-500/40 hover:scale-[1.03] transition"
+                          className="size-24 rounded-full border-4 border-primary/30 object-cover transition hover:scale-[1.03] sm:size-32"
                         />
                       </button>
                       <span
@@ -172,7 +172,7 @@ const UserProfilePage = () => {
                           </span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Heart size={14} className="text-rose-500" fill="currentColor" />
+                          <Heart size={14} className="text-primary" fill="currentColor" />
                           <span className="font-bold tabular-nums">{totalLikes}</span>{" "}
                           <span className="text-base-content/70">
                             {totalLikes === 1 ? "like" : "likes"}
@@ -200,11 +200,11 @@ const UserProfilePage = () => {
 
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1 text-xs">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1 capitalize">
-                          <User size={13} className="text-rose-500" />
+                          <User size={13} className="text-primary" />
                           {profileUser.gender || "Not set"}
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1">
-                          <Mail size={13} className="text-rose-500" />
+                          <Mail size={13} className="text-primary" />
                           {profileUser.email || "Connect to view contact"}
                         </span>
                       </div>

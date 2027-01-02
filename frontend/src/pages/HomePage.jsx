@@ -65,10 +65,10 @@ const HomePage = () => {
   }, [authUser.mutedUsers, getMessages, getRequests, selectedUser, socket, users]);
 
   return (
-    <div className="h-screen bg-base-200">
-      <div className="flex items-center justify-center pt-20 px-4">
-        <div className="bg-base-100 rounded-lg shadow-cl w-full max-w-6xl h-[calc(100vh-8rem)]">
-          <div className="flex h-full rounded-lg overflow-hidden">
+    <div className="min-h-screen bg-[#fffaf6] px-3 pb-5 pt-20 sm:px-5">
+      <div className="mx-auto flex max-w-7xl items-center justify-center">
+        <div className="h-[calc(100vh-6.75rem)] w-full overflow-hidden rounded-[26px] border border-[#eee5de] bg-white shadow-[0_20px_60px_rgba(91,65,48,0.09)]">
+          <div className="flex h-full overflow-hidden rounded-[26px]">
             <Sidebar />
 
             {!selectedUser ? <NoChatSelected /> : <ChatContainer />}

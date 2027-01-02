@@ -1,4 +1,5 @@
 export const THEMES = [
+  "mayalu",
   "light",
   "dark",
   "cupcake",

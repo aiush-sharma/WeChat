@@ -70,11 +70,11 @@ const ChatHeader = () => {
   };
 
   return (
-    <div className="p-2.5 border-b border-base-300">
+    <div className="border-b border-[#eee5de] bg-white p-3">
       <div className="flex items-center justify-between">
         <Link
           to={`/users/${selectedUser._id}`}
-          className="flex items-center gap-3 rounded-lg pr-2 hover:opacity-85 transition"
+          className="flex items-center gap-3 rounded-xl pr-2 transition hover:opacity-85"
           title={`View ${selectedUser.fullName}'s profile`}
         >
           {/* Avatar */}
@@ -86,7 +86,7 @@ const ChatHeader = () => {
 
           {/* User info */}
           <div>
-            <h3 className="font-medium hover:underline flex items-center gap-1.5">
+            <h3 className="flex items-center gap-1.5 font-bold text-[#292521] hover:underline">
               <span>{displayName}</span>
               {nickname && (
                 <span className="text-xs font-normal text-base-content/50">
@@ -94,7 +94,7 @@ const ChatHeader = () => {
                 </span>
               )}
             </h3>
-            <p className="flex items-center gap-1.5 text-sm text-base-content/70">
+            <p className="flex items-center gap-1.5 text-sm text-[#766d66]">
               <span
                 className={`size-2 rounded-full ${
                   isOnline ? "bg-green-500" : "bg-gray-400"
@@ -206,7 +206,7 @@ const ChatHeader = () => {
           onClick={() => setIsNicknameOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-base-200 border border-base-300 p-5 shadow-2xl space-y-4"
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-[#eee5de] bg-[#fffaf6] p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

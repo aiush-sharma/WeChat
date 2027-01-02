@@ -261,7 +261,7 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
         {/* Top bar */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-base-300">
           <div className="flex items-center gap-2 font-semibold text-sm">
-            <Sparkles className="size-4 text-rose-500" />
+            <Sparkles className="size-4 text-primary" />
             <span>Beauty Camera</span>
             <span className="badge badge-sm badge-ghost">{activeFilter.name}</span>
           </div>
@@ -328,7 +328,7 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
                     onClick={() => setSelectedFilterId(filter.id)}
                     className={`flex shrink-0 flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition ${
                       isSelected
-                        ? "bg-rose-500/15 ring-2 ring-rose-500"
+                        ? "bg-primary/15 ring-2 ring-primary"
                         : "hover:bg-base-200"
                     }`}
                   >
@@ -383,9 +383,9 @@ const CameraModal = ({ isOpen, onClose, onCapture }) => {
                 onClick={handleCapture}
                 disabled={isLoading || Boolean(error)}
                 aria-label="Take photo"
-                className="size-16 rounded-full border-4 border-rose-500 bg-white hover:scale-105 active:scale-95 transition flex items-center justify-center disabled:opacity-40"
+                className="flex size-16 items-center justify-center rounded-full border-4 border-primary bg-white transition hover:scale-105 active:scale-95 disabled:opacity-40"
               >
-                <span className="size-12 rounded-full bg-rose-500/90" />
+                <span className="size-12 rounded-full bg-primary/90" />
               </button>
               <div className="w-12" />
             </>

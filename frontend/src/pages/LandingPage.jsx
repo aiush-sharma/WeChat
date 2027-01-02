@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import CommunityStats from "../components/CommunityStats";
+import BrandLogo from "../components/BrandLogo";
 import {
   ArrowDown,
   ArrowRight,
@@ -226,12 +228,7 @@ const LandingPage = () => {
             aria-label="Mayalu home"
             onClick={closeMenu}
           >
-            <span className="flex size-10 items-center justify-center rounded-[14px] bg-[#ec6847] text-white shadow-[0_6px_16px_rgba(219,103,71,0.22)]">
-              <Heart className="size-5 fill-current" />
-            </span>
-            <span className="text-[22px] font-extrabold tracking-[-0.06em]">
-              mayalu
-            </span>
+            <BrandLogo alt="" className="h-12 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-9 text-[14px] font-semibold text-[#514a45] md:flex">
@@ -393,6 +390,8 @@ const LandingPage = () => {
           </div>
         </section>
 
+        <CommunityStats />
+
         <section id="features" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28">
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-2xl text-center">
@@ -550,9 +549,8 @@ const LandingPage = () => {
 
       <footer className="border-t border-[#eee5de] bg-white/70 px-5 py-7 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-[#766d66] sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-2 font-extrabold text-[#332d28]">
-            <Heart className="size-4 fill-[#ec6847] text-[#ec6847]" />
-            mayalu
+          <Link to="/" className="flex items-center font-extrabold text-[#332d28]" aria-label="Mayalu home">
+            <BrandLogo alt="" className="h-9 w-auto" />
           </Link>
           <p>Sample demo experience. Find a connection that feels like you.</p>
           <div className="flex gap-5 font-semibold">

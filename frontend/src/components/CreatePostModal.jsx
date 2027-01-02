@@ -152,7 +152,7 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
               disabled={isProcessing}
               className="w-full aspect-[4/3] rounded-xl border-2 border-dashed border-base-content/25 bg-base-100 hover:border-primary transition flex flex-col items-center justify-center gap-2 p-6 text-center"
             >
-              <div className="flex items-center gap-3 text-rose-500">
+              <div className="flex items-center gap-3 text-primary">
                 <ImagePlus size={28} />
                 <Film size={28} />
               </div>

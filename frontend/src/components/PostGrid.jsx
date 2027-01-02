@@ -204,7 +204,7 @@ const PostGrid = ({
                   type="button"
                   onClick={() => onToggleLike?.(selectedPost._id)}
                   className={`btn btn-ghost btn-sm gap-1.5 ${
-                    selectedPost.isLiked ? "text-rose-500" : ""
+                    selectedPost.isLiked ? "text-primary" : ""
                   }`}
                 >
                   <Heart

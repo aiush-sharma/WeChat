@@ -48,7 +48,7 @@ const ChatContainer = () => {
 
   if (isMessagesLoading) {
     return (
-      <div className="flex-1 flex flex-col overflow-auto">
+      <div className="flex flex-1 flex-col overflow-auto bg-white">
         <ChatHeader />
         <MessageSkeleton />
         <MessageInput />
@@ -57,10 +57,10 @@ const ChatContainer = () => {
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-auto">
+    <div className="flex flex-1 flex-col overflow-auto bg-white">
       <ChatHeader />
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 space-y-4 overflow-y-auto bg-[#fffdfb] p-4">
         {messages.map((message, index) => (
           <div
             key={message._id}
@@ -96,7 +96,13 @@ const ChatContainer = () => {
                 {formatMessageTime(message.createdAt)}
               </time>
             </div>
-            <div className="chat-bubble flex flex-col gap-1.5">
+            <div
+              className={`chat-bubble flex flex-col gap-1.5 ${
+                message.senderId === authUser._id
+                  ? "bg-primary text-primary-content"
+                  : "bg-base-200 text-base-content"
+              }`}
+            >
               {message.image && (
                 <img
                   src={message.image}

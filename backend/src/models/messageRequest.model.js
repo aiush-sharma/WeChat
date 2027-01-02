@@ -26,6 +26,7 @@ const messageRequestSchema = new mongoose.Schema(
 );
 
 messageRequestSchema.index({ senderId: 1, receiverId: 1 }, { unique: true });
+messageRequestSchema.index({ status: 1 });
 
 const MessageRequest = mongoose.model("MessageRequest", messageRequestSchema);
 

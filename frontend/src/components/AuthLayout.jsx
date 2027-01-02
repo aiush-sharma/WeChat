@@ -1,5 +1,6 @@
 import { Heart, LockKeyhole, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 
 const AuthLayout = ({
   eyebrow,
@@ -14,12 +15,7 @@ const AuthLayout = ({
     <header className="border-b border-[#eee5de] bg-[#fffaf6]/95">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5" aria-label="Mayalu home">
-          <span className="flex size-10 items-center justify-center rounded-[14px] bg-[#ec6847] text-white shadow-[0_6px_16px_rgba(219,103,71,0.2)]">
-            <Heart className="size-5 fill-current" />
-          </span>
-          <span className="text-[22px] font-extrabold tracking-[-0.06em]">
-            mayalu
-          </span>
+          <BrandLogo alt="" className="h-11 w-auto" />
         </Link>
         <div className="flex items-center gap-2 text-sm">
           <span className="hidden text-[#766d66] sm:inline">{navPrompt}</span>

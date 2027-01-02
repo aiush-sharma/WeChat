@@ -2,24 +2,24 @@ import { Heart } from "lucide-react";
 
 const NoChatSelected = () => {
   return (
-    <div className="w-full flex flex-1 flex-col items-center justify-center p-16 bg-base-100/50">
-      <div className="max-w-md text-center space-y-6">
-        {/* Icon Display */}
-        <div className="flex justify-center gap-4 mb-4">
+    <div className="flex w-full flex-1 flex-col items-center justify-center bg-[#fffdfb] p-8 sm:p-16">
+      <div className="max-w-md space-y-6 text-center">
+        <div className="mb-4 flex justify-center">
           <div className="relative">
             <div
-              className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center
-             justify-center animate-bounce"
+              className="flex size-16 items-center justify-center rounded-[22px] bg-[#fff0e8] text-[#ec6847]"
             >
-              <Heart className="w-8 h-8 fill-current text-rose-500" />
+              <Heart className="size-8 fill-current" />
             </div>
           </div>
         </div>
 
-        {/* Welcome Text */}
-        <h2 className="text-2xl font-bold">Welcome to Mayalu!</h2>
-        <p className="text-base-content/60">
-          Your next meaningful connection could start with a hello. Choose someone to begin.
+        <h2 className="font-serif text-3xl tracking-[-0.04em] text-[#292521]">
+          Your next hello is waiting.
+        </h2>
+        <p className="leading-7 text-[#766d66]">
+          Choose someone to start a conversation. Good connections begin with
+          one thoughtful message.
         </p>
       </div>
     </div>

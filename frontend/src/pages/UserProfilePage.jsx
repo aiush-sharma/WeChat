@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Heart,
+  Mail,
+  MessageCircle,
+  User,
+  X,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { axiosInstance } from "../lib/axios";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
+import { getUserNickname } from "../lib/utils";
 import PostGrid from "../components/PostGrid";
 
 const UserProfilePage = () => {
@@ -18,6 +26,7 @@ const UserProfilePage = () => {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isDpOpen, setIsDpOpen] = useState(false);
 
   useEffect(() => {
     if (authUser?._id && String(userId) === String(authUser._id)) {
@@ -72,6 +81,8 @@ const UserProfilePage = () => {
   };
 
   const isOnline = profileUser && onlineUsers.includes(profileUser._id);
+  const totalLikes = posts.reduce((sum, post) => sum + (post.likesCount || 0), 0);
+  const nickname = profileUser ? getUserNickname(profileUser._id, authUser) : "";
 
   return (
     <div className="min-h-screen pt-20 pb-12">
@@ -105,11 +116,19 @@ const UserProfilePage = () => {
                 profileUser && (
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                     <div className="relative shrink-0">
-                      <img
-                        src={profileUser.profilePic || "/avatar.png"}
-                        alt={profileUser.fullName}
-                        className="size-24 sm:size-32 rounded-full object-cover border-4 border-rose-500/40"
-                      />
+                      <button
+                        type="button"
+                        onClick={() => setIsDpOpen(true)}
+                        className="block rounded-full focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        title="View full profile picture"
+                        aria-label="View full profile picture"
+                      >
+                        <img
+                          src={profileUser.profilePic || "/avatar.png"}
+                          alt={profileUser.fullName}
+                          className="size-24 sm:size-32 rounded-full object-cover border-4 border-rose-500/40 hover:scale-[1.03] transition"
+                        />
+                      </button>
                       <span
                         className={`absolute bottom-1 right-1 size-4 rounded-full ring-2 ring-base-300 ${
                           isOnline ? "bg-green-500" : "bg-gray-400"
@@ -122,10 +141,15 @@ const UserProfilePage = () => {
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                           <h1 className="text-2xl font-bold">
-                            {profileUser.fullName}
+                            {nickname || profileUser.fullName}
                           </h1>
-                          <p className="text-xs text-base-content/60 capitalize">
-                            {isOnline ? "Online now" : profileUser.gender || "Member"}
+                          {nickname && (
+                            <p className="text-xs text-base-content/60">
+                              {profileUser.fullName}
+                            </p>
+                          )}
+                          <p className="text-xs text-base-content/60">
+                            {isOnline ? "Online now" : "Offline"}
                           </p>
                         </div>
                         <button
@@ -138,13 +162,20 @@ const UserProfilePage = () => {
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-center sm:justify-start gap-6 text-sm">
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-5 text-sm">
                         <div>
                           <span className="font-bold tabular-nums">
                             {posts.length}
                           </span>{" "}
                           <span className="text-base-content/70">
                             {posts.length === 1 ? "post" : "posts"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Heart size={14} className="text-rose-500" fill="currentColor" />
+                          <span className="font-bold tabular-nums">{totalLikes}</span>{" "}
+                          <span className="text-base-content/70">
+                            {totalLikes === 1 ? "like" : "likes"}
                           </span>
                         </div>
                         {profileUser.createdAt && (
@@ -166,6 +197,17 @@ const UserProfilePage = () => {
                           No bio yet
                         </p>
                       )}
+
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1 text-xs">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1 capitalize">
+                          <User size={13} className="text-rose-500" />
+                          {profileUser.gender || "Not set"}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-3 py-1">
+                          <Mail size={13} className="text-rose-500" />
+                          {profileUser.email || "Connect to view contact"}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )
@@ -182,6 +224,32 @@ const UserProfilePage = () => {
           </>
         )}
       </div>
+
+      {isDpOpen && profileUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Profile picture preview"
+          onClick={() => setIsDpOpen(false)}
+        >
+          <div className="relative max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setIsDpOpen(false)}
+              className="btn btn-circle btn-sm absolute -top-3 -right-3 bg-base-100"
+              aria-label="Close profile picture"
+            >
+              <X size={16} />
+            </button>
+            <img
+              src={profileUser.profilePic || "/avatar.png"}
+              alt={profileUser.fullName}
+              className="w-full max-h-[80vh] rounded-2xl object-contain bg-black"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

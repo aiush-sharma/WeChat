@@ -14,6 +14,8 @@ const messageRequestSchema = new mongoose.Schema(
     },
     text: { type: String, default: "" },
     image: { type: String, default: "" },
+    audio: { type: String, default: "" },
+    audioDuration: { type: Number, default: 0 },
     status: {
       type: String,
       enum: ["pending", "accepted", "declined"],

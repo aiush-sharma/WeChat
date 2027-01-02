@@ -108,6 +108,8 @@ export const getMessageRequests = async (req, res) => {
         },
         text: request.text,
         image: request.image,
+        audio: request.audio || "",
+        audioDuration: request.audioDuration || 0,
         createdAt: request.createdAt,
       })),
     );
@@ -117,18 +119,38 @@ export const getMessageRequests = async (req, res) => {
   }
 };
 
+const MAX_AUDIO_DATA_URL_LENGTH = 6_000_000;
+
 export const sendMessage = async (req, res) => {
   try {
-    const { text, image } = req.body;
+    const { text, image, audio, audioDuration } = req.body ?? {};
     const { id: receiverId } = req.params;
     const sender = req.user;
 
     if (!mongoose.isValidObjectId(receiverId) || String(receiverId) === String(sender._id)) {
       return res.status(400).json({ message: "Invalid recipient" });
     }
-    if ((!text || !text.trim()) && !image) {
-      return res.status(400).json({ message: "A message or image is required" });
+    const cleanText = typeof text === "string" ? text.trim() : "";
+    const cleanImage = typeof image === "string" && image ? image : "";
+    const cleanAudio = typeof audio === "string" && audio ? audio : "";
+
+    if (!cleanText && !cleanImage && !cleanAudio) {
+      return res.status(400).json({ message: "A message, image, or voice note is required" });
     }
+
+    if (cleanAudio) {
+      if (!cleanAudio.startsWith("data:audio/")) {
+        return res.status(400).json({ message: "Invalid voice message format" });
+      }
+      if (cleanAudio.length > MAX_AUDIO_DATA_URL_LENGTH) {
+        return res.status(413).json({ message: "Voice message is too large" });
+      }
+    }
+
+    const cleanDuration =
+      typeof audioDuration === "number" && Number.isFinite(audioDuration)
+        ? Math.min(600, Math.max(0, Math.round(audioDuration)))
+        : 0;
 
     const receiver = await User.findById(receiverId).select("blockedUsers");
     if (!receiver) return res.status(404).json({ message: "User not found" });
@@ -165,8 +187,10 @@ export const sendMessage = async (req, res) => {
         request = await MessageRequest.create({
           senderId: sender._id,
           receiverId,
-          text: text?.trim() || "",
-          image: image || "",
+          text: cleanText,
+          image: cleanImage,
+          audio: cleanAudio,
+          audioDuration: cleanAudio ? cleanDuration : 0,
         });
         const receiverSocketId = getReceiverSocketId(receiverId);
         if (receiverSocketId) {
@@ -179,6 +203,8 @@ export const sendMessage = async (req, res) => {
             },
             text: request.text,
             image: request.image,
+            audio: request.audio,
+            audioDuration: request.audioDuration,
             createdAt: request.createdAt,
           });
         }
@@ -189,8 +215,10 @@ export const sendMessage = async (req, res) => {
     const newMessage = new Message({
       senderId: sender._id,
       receiverId,
-      text: text?.trim() || "",
-      image,
+      text: cleanText,
+      image: cleanImage || undefined,
+      audio: cleanAudio,
+      audioDuration: cleanAudio ? cleanDuration : 0,
     });
 
     const receiverSocketId = getReceiverSocketId(receiverId);
@@ -228,11 +256,13 @@ export const respondToMessageRequest = async (req, res) => {
     }
 
     if (req.body.action === "accept") {
-      const message = await Message.create({
+      await Message.create({
         senderId: request.senderId,
         receiverId: request.receiverId,
         text: request.text,
         image: request.image,
+        audio: request.audio || "",
+        audioDuration: request.audioDuration || 0,
         deliveredAt: new Date(),
       });
       request.status = "accepted";

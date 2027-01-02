@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Post from "../models/post.model.js";
+import MessageRequest from "../models/messageRequest.model.js";
 import { User } from "../models/user.model.js";
 
 const MAX_CAPTION_LENGTH = 500;
@@ -42,7 +43,7 @@ export const getUserProfilePosts = async (req, res) => {
     }
 
     const targetUser = await User.findById(userId)
-      .select("name profilePic bio gender createdAt blockedUsers")
+      .select("name email profilePic bio gender createdAt blockedUsers")
       .lean();
     if (!targetUser) {
       return res.status(404).json({ message: "User not found" });
@@ -53,23 +54,44 @@ export const getUserProfilePosts = async (req, res) => {
       return res.status(403).json({ message: "This profile is unavailable" });
     }
 
+    const isConnected =
+      isSelf ||
+      Boolean(
+        await MessageRequest.exists({
+          status: "accepted",
+          $or: [
+            { senderId: req.user._id, receiverId: targetUser._id },
+            { senderId: targetUser._id, receiverId: req.user._id },
+          ],
+        }),
+      );
+
     const posts = await Post.find({ author: targetUser._id })
       .populate("author", "name profilePic")
       .sort({ createdAt: -1 })
       .lean();
+
+    const serializedPosts = posts.map((post) => serializePost(post, req.user._id));
+    const totalLikes = serializedPosts.reduce(
+      (sum, post) => sum + (post.likesCount || 0),
+      0,
+    );
 
     return res.status(200).json({
       user: {
         _id: targetUser._id,
         name: targetUser.name,
         fullName: targetUser.name,
+        email: isConnected ? targetUser.email : "",
+        isConnected,
         profilePic: targetUser.profilePic || "",
         bio: targetUser.bio || "",
         gender: targetUser.gender || null,
         createdAt: targetUser.createdAt,
       },
-      posts: posts.map((post) => serializePost(post, req.user._id)),
-      postCount: posts.length,
+      posts: serializedPosts,
+      postCount: serializedPosts.length,
+      totalLikes,
     });
   } catch (error) {
     console.error("Error in getUserProfilePosts:", error.message);

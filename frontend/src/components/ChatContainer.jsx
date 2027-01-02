@@ -1,11 +1,20 @@
 import { useChatStore } from "../store/useChatStore";
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Mic } from "lucide-react";
 
 import ChatHeader from "./ChatHeader";
 import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
 import { useAuthStore } from "../store/useAuthStore";
 import { formatMessageTime } from "../lib/utils";
+
+const formatDuration = (totalSeconds) => {
+  const secs = Math.max(0, Math.round(totalSeconds || 0));
+  const mins = Math.floor(secs / 60);
+  const rem = secs % 60;
+  return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+};
 
 const ChatContainer = () => {
   const {
@@ -52,14 +61,26 @@ const ChatContainer = () => {
       <ChatHeader />
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <div
             key={message._id}
             className={`chat ${message.senderId === authUser._id ? "chat-end" : "chat-start"}`}
-            ref={messageEndRef}
+            ref={index === messages.length - 1 ? messageEndRef : null}
           >
-            <div className=" chat-image avatar">
-              <div className="size-10 rounded-full border">
+            <div className="chat-image avatar">
+              <Link
+                to={
+                  message.senderId === authUser._id
+                    ? "/profile"
+                    : `/users/${selectedUser._id}`
+                }
+                className="size-10 rounded-full border overflow-hidden hover:opacity-85 transition"
+                title={
+                  message.senderId === authUser._id
+                    ? "View your profile"
+                    : `View ${selectedUser.fullName}'s profile`
+                }
+              >
                 <img
                   src={
                     message.senderId === authUser._id
@@ -68,20 +89,39 @@ const ChatContainer = () => {
                   }
                   alt="profile pic"
                 />
-              </div>
+              </Link>
             </div>
             <div className="chat-header mb-1">
               <time className="text-xs opacity-50 ml-1">
                 {formatMessageTime(message.createdAt)}
               </time>
             </div>
-            <div className="chat-bubble flex flex-col">
+            <div className="chat-bubble flex flex-col gap-1.5">
               {message.image && (
                 <img
                   src={message.image}
                   alt="Attachment"
-                  className="sm:max-w-[200px] rounded-md mb-2"
+                  className="sm:max-w-[200px] rounded-md"
                 />
+              )}
+              {message.audio && (
+                <div className="flex flex-col gap-1 min-w-[220px]">
+                  <div className="flex items-center gap-1.5 text-[11px] opacity-80">
+                    <Mic size={12} />
+                    <span>Voice message</span>
+                    {message.audioDuration > 0 && (
+                      <span className="tabular-nums">
+                        • {formatDuration(message.audioDuration)}
+                      </span>
+                    )}
+                  </div>
+                  <audio
+                    controls
+                    src={message.audio}
+                    preload="metadata"
+                    className="h-9 w-full max-w-[240px]"
+                  />
+                </div>
               )}
               {message.text && <p>{message.text}</p>}
             </div>

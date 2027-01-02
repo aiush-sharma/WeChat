@@ -70,7 +70,14 @@ export const useChatStore = create((set, get) => ({
         set({ relationship: { status: "pending", direction: "outgoing" } });
         return { requestPending: true };
       }
-      set((state) => ({ messages: [...state.messages, res.data] }));
+      set((state) => {
+        const alreadyExists = state.messages.some(
+          (item) => String(item._id) === String(res.data._id),
+        );
+        return alreadyExists
+          ? state
+          : { messages: [...state.messages, res.data] };
+      });
       return { message: res.data };
     } catch (error) {
       toast.error(getErrorMessage(error, "Unable to send message"));
@@ -188,9 +195,19 @@ export const useChatStore = create((set, get) => ({
     const socket = useAuthStore.getState().socket;
     if (!selectedUser || !socket) return;
 
+    // Prevent duplicate listeners when switching chats or under StrictMode.
+    get().unsubscribeFromMessages();
+
     const handleNewMessage = (newMessage) => {
       if (String(newMessage.senderId) !== String(selectedUser._id)) return;
-      set((state) => ({ messages: [...state.messages, newMessage] }));
+      set((state) => {
+        const alreadyExists = state.messages.some(
+          (item) => String(item._id) === String(newMessage._id),
+        );
+        return alreadyExists
+          ? state
+          : { messages: [...state.messages, newMessage] };
+      });
     };
     const handleTyping = ({ senderId, isTyping }) => {
       if (String(senderId) === String(selectedUser._id)) {
@@ -200,15 +217,16 @@ export const useChatStore = create((set, get) => ({
 
     socket.on("newMessage", handleNewMessage);
     socket.on("typing", handleTyping);
-    set({ socketHandlers: { handleNewMessage, handleTyping } });
+    set({ socketHandlers: { socket, handleNewMessage, handleTyping } });
   },
 
   unsubscribeFromMessages: () => {
-    const socket = useAuthStore.getState().socket;
+    const currentSocket = useAuthStore.getState().socket;
     const { socketHandlers } = get();
-    if (socketHandlers && socket) {
-      socket.off("newMessage", socketHandlers.handleNewMessage);
-      socket.off("typing", socketHandlers.handleTyping);
+    const targetSocket = socketHandlers?.socket || currentSocket;
+    if (socketHandlers && targetSocket) {
+      targetSocket.off("newMessage", socketHandlers.handleNewMessage);
+      targetSocket.off("typing", socketHandlers.handleTyping);
     }
     set({ socketHandlers: null, isOtherUserTyping: false });
   },

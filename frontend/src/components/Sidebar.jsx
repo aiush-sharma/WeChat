@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { getDisplayName } from "../lib/utils";
@@ -60,7 +61,10 @@ const Sidebar = () => {
                       {getDisplayName(request.sender, authUser)}
                     </span>
                     <span className="block truncate text-xs opacity-70">
-                      {request.text || "Sent an image"}
+                      {request.text ||
+                        (request.audio
+                          ? "Sent a voice message"
+                          : "Sent an image")}
                     </span>
                   </span>
                 </button>
@@ -99,11 +103,18 @@ const Sidebar = () => {
               `}
             >
               <div className="relative mx-auto lg:mx-0">
-                <img
-                  src={user.profilePic || "/avatar.png"}
-                  alt={user.name}
-                  className="size-12 object-cover rounded-full"
-                />
+                <Link
+                  to={`/users/${user._id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="block rounded-full hover:opacity-85 transition"
+                  title={`View ${user.fullName}'s profile`}
+                >
+                  <img
+                    src={user.profilePic || "/avatar.png"}
+                    alt={user.name}
+                    className="size-12 object-cover rounded-full"
+                  />
+                </Link>
                 <span
                   className={`absolute bottom-0 right-0 size-3 rounded-full ring-2 ring-base-100 ${
                     isOnline ? "bg-green-500" : "bg-gray-400"

@@ -27,7 +27,7 @@ router.post("/logout", logout);
 router.post("/signup", signup);
 router.post("/signup/resend-verification", resendSignupVerification);
 router.post("/signup/verify-email", verifySignupEmail);
-router.put("/update-profile", protectRoute, updateProfile);
-router.put("/update-gender", protectRoute, updateGender);
+router.post("/update-profile", protectRoute, updateProfile);
+router.post("/update-gender", protectRoute, updateGender);
 
 export default router;

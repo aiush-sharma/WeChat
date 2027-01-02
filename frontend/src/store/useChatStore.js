@@ -140,7 +140,7 @@ export const useChatStore = create((set, get) => ({
 
   setMuted: async (user, muted) => {
     try {
-      await axiosInstance.put(`/messages/users/${user._id}/mute`, { muted });
+      await axiosInstance.post(`/messages/users/${user._id}/mute`, { muted });
       const current = useAuthStore.getState().authUser;
       const mutedUsers = current.mutedUsers || [];
       useAuthStore.setState({
@@ -159,7 +159,7 @@ export const useChatStore = create((set, get) => ({
 
   setNickname: async (user, nickname) => {
     try {
-      const res = await axiosInstance.put(`/messages/users/${user._id}/nickname`, {
+      const res = await axiosInstance.post(`/messages/users/${user._id}/nickname`, {
         nickname,
       });
       const current = useAuthStore.getState().authUser;

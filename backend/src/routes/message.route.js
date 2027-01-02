@@ -21,8 +21,8 @@ router.get("/:id", protectRoute, getMessages);
 router.post("/send/:id", protectRoute, sendMessage);
 router.post("/requests/:id/respond", protectRoute, respondToMessageRequest);
 router.post("/users/:id/block", protectRoute, blockUser);
-router.put("/users/:id/mute", protectRoute, updateMutedUser);
-router.put("/users/:id/nickname", protectRoute, updateNickname);
+router.post("/users/:id/mute", protectRoute, updateMutedUser);
+router.post("/users/:id/nickname", protectRoute, updateNickname);
 router.post("/users/:id/report", protectRoute, reportUser);
 
 export default router;

@@ -35,17 +35,7 @@ const sendViaGmailApi = async ({ to, subject, text }) => {
     const code = tokenData?.error || `HTTP_${tokenRes.status}`;
     const description = tokenData?.error_description || "";
     const detail = description ? `${code}: ${description}` : code;
-    const hasQuotes = (value) => /^["'].*["']$/.test(value);
-    const diag = [
-      `status=${tokenRes.status}`,
-      `clientId=${clientId.slice(0, 6)}...(.apps=${clientId.endsWith(".apps.googleusercontent.com")},quotes=${hasQuotes(clientId)})`,
-      `secretGocspx=${clientSecret.startsWith("GOCSPX-")}`,
-      `secretQuotes=${hasQuotes(clientSecret)}`,
-      `refreshPrefix1=${refreshToken.startsWith("1//")}`,
-      `refreshQuotes=${hasQuotes(refreshToken)}`,
-      `len=${clientId.length}/${clientSecret.length}/${refreshToken.length}`,
-    ].join(" ");
-    throw new Error(`Gmail OAuth token error: ${detail} [${diag}]`);
+    throw new Error(`Gmail OAuth token error: ${detail}`);
   }
 
   const safeFrom = from.replace(/[\r\n]/g, "");

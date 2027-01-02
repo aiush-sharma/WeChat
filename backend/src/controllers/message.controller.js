@@ -4,6 +4,11 @@ import Message from "../models/message.model.js";
 import MessageRequest from "../models/messageRequest.model.js";
 import Report from "../models/report.model.js";
 import { getReceiverSocketId, io } from "../lib/socket.js";
+import {
+  isValidAudioDataUrl,
+  isValidImageDataUrl,
+  MEDIA_LIMITS,
+} from "../lib/validateMedia.js";
 
 const isBlocked = (user, otherUserId) =>
   user.blockedUsers?.some((id) => String(id) === String(otherUserId));
@@ -46,7 +51,7 @@ export const getUsersForSidebar = async (req, res) => {
         { _id: { $nin: req.user.blockedUsers || [] } },
         { blockedUsers: { $ne: req.user._id } },
       ],
-    }).select("-password -blockedUsers -mutedUsers -nicknames");
+    }).select("-password -email -blockedUsers -mutedUsers -nicknames");
 
     res.status(200).json(
       filteredUsers.map((user) => ({
@@ -119,7 +124,7 @@ export const getMessageRequests = async (req, res) => {
   }
 };
 
-const MAX_AUDIO_DATA_URL_LENGTH = 6_000_000;
+const MAX_MESSAGE_TEXT_LENGTH = 4000;
 
 export const sendMessage = async (req, res) => {
   try {
@@ -137,14 +142,18 @@ export const sendMessage = async (req, res) => {
     if (!cleanText && !cleanImage && !cleanAudio) {
       return res.status(400).json({ message: "A message, image, or voice note is required" });
     }
-
-    if (cleanAudio) {
-      if (!cleanAudio.startsWith("data:audio/")) {
-        return res.status(400).json({ message: "Invalid voice message format" });
-      }
-      if (cleanAudio.length > MAX_AUDIO_DATA_URL_LENGTH) {
-        return res.status(413).json({ message: "Voice message is too large" });
-      }
+    if (cleanText.length > MAX_MESSAGE_TEXT_LENGTH) {
+      return res.status(400).json({
+        message: `Message must be ${MAX_MESSAGE_TEXT_LENGTH} characters or less`,
+      });
+    }
+    if (cleanImage && !isValidImageDataUrl(cleanImage, MEDIA_LIMITS.chatImage)) {
+      return res.status(400).json({
+        message: "Upload a valid JPG, PNG, WebP, or GIF image",
+      });
+    }
+    if (cleanAudio && !isValidAudioDataUrl(cleanAudio, MEDIA_LIMITS.audio)) {
+      return res.status(400).json({ message: "Invalid or oversized voice message" });
     }
 
     const cleanDuration =
@@ -256,18 +265,28 @@ export const respondToMessageRequest = async (req, res) => {
     }
 
     if (req.body.action === "accept") {
+      const accepted = await MessageRequest.findOneAndUpdate(
+        {
+          _id: request._id,
+          receiverId: req.user._id,
+          status: "pending",
+        },
+        { $set: { status: "accepted" } },
+        { new: true },
+      );
+      if (!accepted) {
+        return res.status(409).json({ message: "Message request was already handled" });
+      }
       await Message.create({
-        senderId: request.senderId,
-        receiverId: request.receiverId,
-        text: request.text,
-        image: request.image,
-        audio: request.audio || "",
-        audioDuration: request.audioDuration || 0,
+        senderId: accepted.senderId,
+        receiverId: accepted.receiverId,
+        text: accepted.text,
+        image: accepted.image,
+        audio: accepted.audio || "",
+        audioDuration: accepted.audioDuration || 0,
         deliveredAt: new Date(),
       });
-      request.status = "accepted";
-      await request.save();
-      const senderSocketId = getReceiverSocketId(request.senderId);
+      const senderSocketId = getReceiverSocketId(accepted.senderId);
       if (senderSocketId) {
         io.to(senderSocketId).emit("messageRequestAccepted", {
           userId: String(req.user._id),
@@ -278,9 +297,19 @@ export const respondToMessageRequest = async (req, res) => {
     }
 
     if (req.body.action === "decline") {
-      request.status = "declined";
-      await request.save();
-      const senderSocketId = getReceiverSocketId(request.senderId);
+      const declined = await MessageRequest.findOneAndUpdate(
+        {
+          _id: request._id,
+          receiverId: req.user._id,
+          status: "pending",
+        },
+        { $set: { status: "declined" } },
+        { new: true },
+      );
+      if (!declined) {
+        return res.status(409).json({ message: "Message request was already handled" });
+      }
+      const senderSocketId = getReceiverSocketId(declined.senderId);
       if (senderSocketId) {
         io.to(senderSocketId).emit("messageRequestDeclined", {
           userId: String(req.user._id),

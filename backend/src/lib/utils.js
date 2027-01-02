@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
+import { isValidImageDataUrl, MEDIA_LIMITS } from "./validateMedia.js";
 
 export const generateToken = (userId, res) => {
   const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
@@ -41,8 +42,10 @@ export const updateProfile = async (req, res) => {
     const updates = {};
 
     if (profilePic !== undefined) {
-      if (typeof profilePic !== "string" || !profilePic) {
-        return res.status(400).json({ message: "Profile pic must be a valid image" });
+      if (!isValidImageDataUrl(profilePic, MEDIA_LIMITS.profilePic)) {
+        return res.status(400).json({
+          message: "Upload a valid JPG, PNG, WebP, or GIF image under 1.5 MB",
+        });
       }
       updates.profilePic = profilePic;
     }

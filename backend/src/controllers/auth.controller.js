@@ -57,6 +57,11 @@ export const signup = async (req, res) => {
         .status(400)
         .json({ message: "Name, email, and password are required" });
 
+    if (userName.length > 80)
+      return res
+        .status(400)
+        .json({ message: "Name must be 80 characters or less" });
+
     if (password.length < 6)
       return res
         .status(400)

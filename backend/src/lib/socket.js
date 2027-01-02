@@ -57,6 +57,29 @@ const isActiveCallPeer = (userId, peerId, callId) => {
   return Boolean(entry && entry.peerId === peerId && entry.callId === callId);
 };
 
+const MAX_SDP_LENGTH = 25_000;
+const MAX_CANDIDATE_LENGTH = 2_048;
+
+const isValidSessionDescription = (value, expectedType) =>
+  Boolean(
+    value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      value.type === expectedType &&
+      typeof value.sdp === "string" &&
+      value.sdp.length > 0 &&
+      value.sdp.length <= MAX_SDP_LENGTH,
+  );
+
+const isValidIceCandidate = (value) =>
+  Boolean(
+    value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      typeof value.candidate === "string" &&
+      value.candidate.length <= MAX_CANDIDATE_LENGTH,
+  );
+
 export const initializeSocket = (server) => {
   io = new Server(server, {
     cors: corsOptions,
@@ -105,8 +128,8 @@ export const initializeSocket = (server) => {
         typeof to !== "string" ||
         typeof callId !== "string" ||
         !callId ||
-        !offer ||
-        typeof offer !== "object" ||
+        callId.length > 100 ||
+        !isValidSessionDescription(offer, "offer") ||
         !mongoose.isValidObjectId(to) ||
         to === userId
       ) {
@@ -201,8 +224,7 @@ export const initializeSocket = (server) => {
       if (
         typeof to !== "string" ||
         typeof callId !== "string" ||
-        !answer ||
-        typeof answer !== "object"
+        !isValidSessionDescription(answer, "answer")
       ) {
         return;
       }
@@ -225,8 +247,7 @@ export const initializeSocket = (server) => {
       if (
         typeof to !== "string" ||
         typeof callId !== "string" ||
-        !candidate ||
-        typeof candidate !== "object"
+        !isValidIceCandidate(candidate)
       ) {
         return;
       }

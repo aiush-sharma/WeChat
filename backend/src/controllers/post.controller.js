@@ -2,10 +2,13 @@ import mongoose from "mongoose";
 import Post from "../models/post.model.js";
 import MessageRequest from "../models/messageRequest.model.js";
 import { User } from "../models/user.model.js";
+import {
+  isValidImageDataUrl,
+  isValidVideoDataUrl,
+  MEDIA_LIMITS,
+} from "../lib/validateMedia.js";
 
 const MAX_CAPTION_LENGTH = 500;
-const MAX_IMAGE_DATA_URL_LENGTH = 4_500_000;
-const MAX_VIDEO_DATA_URL_LENGTH = 8_000_000;
 
 const isBlockedBetween = (userA, userB) => {
   const aBlockedB = (userA?.blockedUsers || []).some(
@@ -110,24 +113,15 @@ export const createPost = async (req, res) => {
       return res.status(400).json({ message: "Media file is required" });
     }
 
-    const expectedPrefix = mediaType === "image" ? "data:image/" : "data:video/";
-    if (!mediaUrl.startsWith(expectedPrefix)) {
+    if (mediaType === "image") {
+      if (!isValidImageDataUrl(mediaUrl, MEDIA_LIMITS.postImage)) {
+        return res.status(400).json({
+          message: "Upload a valid JPG, PNG, WebP, or GIF image under 3.3 MB",
+        });
+      }
+    } else if (!isValidVideoDataUrl(mediaUrl, MEDIA_LIMITS.video)) {
       return res.status(400).json({
-        message:
-          mediaType === "image"
-            ? "Upload a valid image file"
-            : "Upload a valid video file",
-      });
-    }
-
-    const maxLength =
-      mediaType === "image" ? MAX_IMAGE_DATA_URL_LENGTH : MAX_VIDEO_DATA_URL_LENGTH;
-    if (mediaUrl.length > maxLength) {
-      return res.status(413).json({
-        message:
-          mediaType === "image"
-            ? "Image is too large. Please choose a smaller photo."
-            : "Video is too large. Keep videos under 5.5 MB.",
+        message: "Upload a valid MP4, WebM, MOV, or OGG video under 5.5 MB",
       });
     }
 

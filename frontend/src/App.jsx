@@ -8,7 +8,7 @@ import ProfilePage from "./pages/ProfilePage";
 import UserProfilePage from "./pages/UserProfilePage";
 import GenderOnboardingPage from "./pages/GenderOnboardingPage";
 
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
 import { useThemeStore } from "./store/useThemeStore";
 import { useEffect } from "react";
@@ -16,18 +16,17 @@ import { useEffect } from "react";
 import { Loader } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import CallModal from "./components/CallModal";
+import LandingPage from "./pages/LandingPage";
 
 const App = () => {
-  const { authUser, checkAuth, isCheckingAuth, onlineUsers } = useAuthStore();
+  const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
   const { theme } = useThemeStore();
-
-  console.log({ onlineUsers });
+  const location = useLocation();
+  const isPublicLanding = location.pathname === "/" && !authUser;
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
-
-  console.log({ authUser });
 
   if (isCheckingAuth && !authUser)
     return (
@@ -38,14 +37,14 @@ const App = () => {
 
   return (
     <div data-theme={theme}>
-      <Navbar />
+      {!isPublicLanding && <Navbar />}
 
       <Routes>
         <Route
           path="/"
           element={
             !authUser ? (
-              <Navigate to="/login" />
+              <LandingPage />
             ) : authUser.gender ? (
               <HomePage />
             ) : (

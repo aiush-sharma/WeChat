@@ -1,8 +1,14 @@
 import { config } from "dotenv";
+import bcrypt from "bcryptjs";
 import { connectDB } from "../lib/db.js";
-import User from "../models/user.model.js";
+import { User } from "../models/user.model.js";
 
 config();
+
+if (process.env.NODE_ENV === "production") {
+  console.error("Refusing to run seed script in production");
+  process.exit(1);
+}
 
 const seedUsers = [
   // Female Users
@@ -104,10 +110,24 @@ const seedDatabase = async () => {
   try {
     await connectDB();
 
-    await User.insertMany(seedUsers);
+    const defaultPassword = process.env.SEED_DEFAULT_PASSWORD;
+    if (!defaultPassword || defaultPassword.length < 8) {
+      throw new Error(
+        "Set SEED_DEFAULT_PASSWORD (8+ chars) before running the seed script",
+      );
+    }
+    const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+    const docs = seedUsers.map(({ fullName, email, profilePic }) => ({
+      name: fullName,
+      email,
+      password: hashedPassword,
+      profilePic,
+    }));
+
+    await User.insertMany(docs, { ordered: false });
     console.log("Database seeded successfully");
   } catch (error) {
-    console.error("Error seeding database:", error);
+    console.error("Error seeding database:", error.message);
   }
 };
 
